@@ -4,14 +4,16 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#151b1f" />
+    <meta name="theme-color" content="#111619" />
     <meta name="description"
-        content="Bhavani Batteries — multi-brand batteries, fitting, delivery and reliable power advice in Hyderabad." />
+        content="Bhavani Batteries — multi-brand batteries, doorstep fitting, exchange buyback and reliable power advice in Nadergul, Hyderabad." />
     <title>Bhavani Batteries | Power that keeps you moving</title>
+    <link rel="icon" type="image/png" href="assets/logo.png" />
+    <link rel="apple-touch-icon" href="assets/logo.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-        href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+        href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@400;500;600;700&display=swap"
         rel="stylesheet" />
     <link rel="stylesheet" href="styles.css" />
     <script type="importmap">
@@ -21,96 +23,263 @@
 
 <body>
     <div class="noise" aria-hidden="true"></div>
+
     <header class="site-header" id="top">
-        <a class="logo" href="#top" aria-label="Bhavani Batteries home"><span
-                class="logo-mark">B</span><span>BHAVANI<br><b>BATTERIES</b></span></a>
-        <nav class="main-nav" aria-label="Main navigation"><a href="#find">Find a battery</a><a
-                href="#services">Services</a><a href="#brands">Brands</a><a href="#contact">Visit us</a></nav>
-        <a class="header-call" href="tel:+917095240140"><span class="status-dot"></span> Call showroom
-            <strong>↗</strong></a>
-        <button class="menu-toggle" aria-label="Toggle navigation">☰</button>
+        <a class="logo" href="#top" aria-label="Bhavani Batteries home">
+            <img class="logo-mark" src="assets/logo.png" alt="Bhavani Batteries Durga Matha emblem" width="44"
+                height="44" />
+            <span>BHAVANI<br /><b>BATTERIES</b></span>
+        </a>
+
+        <nav class="main-nav" aria-label="Main navigation">
+            <a href="#find">Find a battery</a>
+            <a href="#brands">Brands</a>
+            <a href="#services">Services</a>
+            <a href="#contact">Visit us</a>
+        </nav>
+
+        <div class="header-actions">
+            <a class="header-call" href="tel:+917095240140">
+                <span class="status-dot" aria-hidden="true"></span>
+                <span class="call-label-desktop">Call showroom</span>
+                <span class="call-label-mobile">Call</span>
+                <strong aria-hidden="true">↗</strong>
+            </a>
+            <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false"
+                aria-controls="mobile-drawer">
+                <span></span>
+                <span></span>
+            </button>
+        </div>
     </header>
+
+    <div class="mobile-drawer" id="mobile-drawer" hidden>
+        <div class="mobile-drawer-inner">
+            <nav class="mobile-nav" aria-label="Mobile navigation">
+                <a href="#find"><span>01</span> Find a battery <i>↗</i></a>
+                <a href="#brands"><span>02</span> Trusted brands <i>↗</i></a>
+                <a href="#services"><span>03</span> Our services <i>↗</i></a>
+                <a href="#contact"><span>04</span> Visit & hours <i>↗</i></a>
+            </nav>
+            <div class="mobile-drawer-cta">
+                <a class="button button-primary" href="tel:+917095240140">Call +91 70952 40140 <span>↗</span></a>
+                <a class="button button-outline"
+                    href="https://wa.me/917095240140?text=Hi%20Bhavani%20Batteries,%20I%20need%20help%20choosing%20a%20battery."
+                    target="_blank" rel="noreferrer">WhatsApp an expert <span>→</span></a>
+            </div>
+            <div class="mobile-drawer-meta">
+                <span>Nadergul Bus Stop, Hyderabad</span>
+                <span>Mon–Sat 8:30 AM – 8:30 PM • Sun 9:00 AM – 2:00 PM</span>
+            </div>
+        </div>
+    </div>
 
     <main>
         <section class="hero section-grid">
+            <div class="hero-glow" aria-hidden="true"></div>
             <div class="hero-copy reveal">
                 <p class="eyebrow"><span>01</span> Power, without the pause</p>
                 <h1>Start strong.<br /><em>Go further.</em></h1>
                 <p class="hero-lede">The right battery, fitted right. Multi-brand expertise and fast doorstep support
-                    for every drive, ride and backup plan.</p>
-                <div class="hero-actions"><a class="button button-primary" href="#find">Find my battery
-                        <span>↗</span></a><a class="text-link"
+                    for every drive, ride and backup plan across Hyderabad.</p>
+
+                <div class="hero-actions">
+                    <a class="button button-primary" href="#find">Find my battery <span>↗</span></a>
+                    <a class="button button-ghost"
                         href="https://wa.me/917095240140?text=Hi%20Bhavani%20Batteries,%20I%20need%20a%20battery%20recommendation."
-                        target="_blank" rel="noreferrer">WhatsApp an expert <span>→</span></a></div>
-                <div class="trust-line">
-                    <div class="avatars"><span>R</span><span>S</span><span>K</span></div><span>Trusted by 4,000+
-                        drivers<br /><small>★★★★★ 4.9 on Google</small></span>
+                        target="_blank" rel="noreferrer">WhatsApp expert <span>→</span></a>
+                </div>
+
+                <div class="hero-metrics">
+                    <div class="trust-line">
+                        <div class="avatars" aria-hidden="true"><span>R</span><span>S</span><span>K</span></div>
+                        <div>
+                            <strong>Trusted by 4,000+ drivers</strong>
+                        </div>
+                    </div>
+                    <div class="hero-heritage">
+                        <span>EST. 1998</span>
+                        <strong>28+ yrs</strong>
+                        <small>Hyderabad specialists</small>
+                    </div>
                 </div>
             </div>
+
             <div class="hero-visual reveal-delay">
-                <div class="scene-label label-top"><span class="pulse"></span> Live product view <b>01—04</b></div>
-                <div id="battery-canvas" role="img" aria-label="Interactive 3D battery model"></div>
-                <div class="webgl-fallback" hidden>
-                    <div class="fallback-battery"><i></i><i></i></div>
-                    <p>Interactive view unavailable.<br />The power advice still works.</p>
+                <div class="stage-card">
+                    <div class="stage-header">
+                        <div class="stage-title">
+                            <span class="pulse" aria-hidden="true"></span>
+                            <span>Live 3D view</span>
+                        </div>
+                        <div class="stage-presets" role="group" aria-label="Preview battery type">
+                            <button type="button" class="preset-btn active" data-preset="car">Car</button>
+                            <button type="button" class="preset-btn" data-preset="bike">2W</button>
+                            <button type="button" class="preset-btn" data-preset="inverter">Inverter</button>
+                        </div>
+                    </div>
+
+                    <div class="stage-viewport">
+                        <div id="battery-canvas" role="img" aria-label="Interactive 3D battery model"></div>
+                        <div class="webgl-fallback" hidden>
+                            <div class="fallback-battery"><i></i><i></i></div>
+                            <p>Interactive 3D view unavailable.<br />The battery finder below still works.</p>
+                        </div>
+
+                        <button type="button" class="hotspot hotspot-one" aria-expanded="false"
+                            data-detail="Heavy-duty forged lead terminals prevent corrosion and keep cranking steady.">
+                            <span aria-hidden="true">+</span>
+                            <strong>Positive terminal</strong>
+                        </button>
+                        <button type="button" class="hotspot hotspot-two" aria-expanded="false"
+                            data-detail="High-density plates built for Hyderabad heat and stop-and-go traffic.">
+                            <span aria-hidden="true">02</span>
+                            <strong>High-cycle cells</strong>
+                        </button>
+
+                        <div class="hotspot-popover" id="hotspot-popover" hidden>
+                            <span id="hotspot-title">Positive terminal</span>
+                            <p id="hotspot-desc"></p>
+                        </div>
+                    </div>
+
+                    <div class="stage-footer">
+                        <div class="model-chip">
+                            <span id="stage-voltage">12V • 50Ah</span>
+                            <b id="stage-model">EXIDE MLDIN50</b>
+                        </div>
+                        <div class="stage-controls">
+                            <span class="scroll-hint">Drag to rotate <i aria-hidden="true">↔</i></span>
+                            <button type="button" class="spin-toggle" id="spin-toggle" aria-pressed="true"
+                                title="Toggle auto rotation">Pause</button>
+                        </div>
+                    </div>
                 </div>
-                <div class="hotspot hotspot-one" data-note="Positive terminal"><span>+</span><strong>Positive
-                        terminal</strong></div>
-                <div class="hotspot hotspot-two" data-note="High-cycle cells"><span>02</span><strong>High-cycle
-                        cells</strong></div>
-                <div class="scene-label label-bottom"><span>12V</span> <b>EXIDE MLDIN50</b><span
-                        class="scroll-hint">Drag to rotate <i>↔</i></span></div>
             </div>
-            <div class="hero-aside"><span>EST.</span><strong>1998</strong><small>Hyderabad<br />battery
-                    specialists</small></div>
         </section>
 
         <section class="ticker" aria-label="Highlights">
-            <div><span>FAST DELIVERY</span><i>✳</i><span>FREE FITTING</span><i>✳</i><span>OLD BATTERY
-                    EXCHANGE</span><i>✳</i><span>HONEST ADVICE</span><i>✳</i><span>FAST DELIVERY</span></div>
+            <div class="ticker-track">
+                <div class="ticker-group">
+                    <span>FAST DELIVERY</span><i>✳</i>
+                    <span>FREE DOORSTEP FITTING</span><i>✳</i>
+                    <span>OLD BATTERY EXCHANGE</span><i>✳</i>
+                    <span>ON-SPOT HEALTH CHECK</span><i>✳</i>
+                    <span>GENUINE WARRANTY</span><i>✳</i>
+                    <span>HONEST ADVICE</span><i>✳</i>
+                </div>
+                <div class="ticker-group" aria-hidden="true">
+                    <span>FAST DELIVERY</span><i>✳</i>
+                    <span>FREE DOORSTEP FITTING</span><i>✳</i>
+                    <span>OLD BATTERY EXCHANGE</span><i>✳</i>
+                    <span>ON-SPOT HEALTH CHECK</span><i>✳</i>
+                    <span>GENUINE WARRANTY</span><i>✳</i>
+                    <span>HONEST ADVICE</span><i>✳</i>
+                </div>
+            </div>
         </section>
 
         <section class="finder section-grid" id="find">
             <div class="section-intro reveal">
                 <p class="eyebrow"><span>02</span> The right fit, first time</p>
                 <h2>Find your<br /><em>power match.</em></h2>
-                <p>Tell us what you drive. We’ll narrow down the right battery, capacity and fitment in seconds.</p>
-                <div class="finder-meta"><span>01 <b>Vehicle details</b></span><span>02 <b>Best match</b></span></div>
-            </div>
-            <div class="finder-panel reveal-delay">
-                <div class="progress"><span></span></div>
-                <form id="finder-form">
-                    <div class="field-block"><label>What needs power?</label>
-                        <div class="choice-grid" data-choice-group="vehicle"><button type="button" class="choice active"
-                                data-value="Car"><span>01</span> Car <i>→</i></button><button type="button"
-                                class="choice" data-value="2-wheeler"><span>02</span> 2-wheeler <i>→</i></button><button
-                                type="button" class="choice" data-value="Commercial"><span>03</span> Commercial
-                                <i>→</i></button><button type="button" class="choice"
-                                data-value="Home inverter"><span>04</span> Home inverter <i>→</i></button></div>
+                <p>Tell us what you drive or power. We’ll narrow down the right battery, capacity and warranty in seconds.</p>
+                <div class="finder-meta">
+                    <div class="finder-step active" data-step="1">
+                        <span>01</span>
+                        <b>Vehicle &amp; usage</b>
                     </div>
-                    <div class="field-row"><label>Fuel type<select id="fuel">
-                                <option>Petrol</option>
-                                <option>Diesel</option>
-                                <option>Electric / backup</option>
-                            </select></label><label>Preferred brand<select id="brand">
-                                <option>Any trusted brand</option>
-                                <option>Exide</option>
-                                <option>Amaron</option>
-                                <option>Luminous</option>
-                                <option>SF Sonic</option>
-                                <option>Tata Green</option>
-                            </select></label></div><button class="button button-dark" type="submit">Show my
-                        recommendation <span>↗</span></button>
+                    <div class="finder-step" data-step="2">
+                        <span>02</span>
+                        <b>Best match</b>
+                    </div>
+                </div>
+                <div class="finder-perks">
+                    <span>✓ Free installation</span>
+                    <span>✓ Instant scrap buyback</span>
+                    <span>✓ Official brand warranty</span>
+                </div>
+            </div>
+
+            <div class="finder-panel reveal-delay">
+                <div class="progress" aria-hidden="true"><span></span></div>
+
+                <form id="finder-form">
+                    <div class="field-block">
+                        <label>What needs power?</label>
+                        <div class="choice-grid" data-choice-group="vehicle">
+                            <button type="button" class="choice active" data-value="Car">
+                                <span class="choice-num">01</span>
+                                <span class="choice-text"><strong>Car</strong><small>Hatch, Sedan, SUV</small></span>
+                                <i>→</i>
+                            </button>
+                            <button type="button" class="choice" data-value="2-wheeler">
+                                <span class="choice-num">02</span>
+                                <span class="choice-text"><strong>2-wheeler</strong><small>Scooter &amp; Bike</small></span>
+                                <i>→</i>
+                            </button>
+                            <button type="button" class="choice" data-value="Commercial">
+                                <span class="choice-num">03</span>
+                                <span class="choice-text"><strong>Commercial</strong><small>Cab, Van, Truck</small></span>
+                                <i>→</i>
+                            </button>
+                            <button type="button" class="choice" data-value="Home inverter">
+                                <span class="choice-num">04</span>
+                                <span class="choice-text"><strong>Home inverter</strong><small>Home &amp; Shop backup</small></span>
+                                <i>→</i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="field-row">
+                        <label>
+                            <span id="usage-label">Fuel type</span>
+                            <div class="select-wrap">
+                                <select id="fuel">
+                                    <option value="Petrol">Petrol</option>
+                                    <option value="Diesel">Diesel</option>
+                                    <option value="CNG / Hybrid">CNG / Hybrid</option>
+                                </select>
+                            </div>
+                        </label>
+                        <label>
+                            <span>Preferred brand</span>
+                            <div class="select-wrap">
+                                <select id="brand">
+                                    <option value="Any trusted brand">Any trusted brand</option>
+                                    <option value="Exide">Exide</option>
+                                    <option value="Amaron">Amaron</option>
+                                    <option value="Luminous">Luminous</option>
+                                    <option value="SF Sonic">SF Sonic</option>
+                                    <option value="Tata Green">Tata Green</option>
+                                </select>
+                            </div>
+                        </label>
+                    </div>
+
+                    <button class="button button-dark" type="submit">Show my recommendation <span>↗</span></button>
                 </form>
+
                 <div class="recommendation" id="recommendation" hidden>
-                    <p class="eyebrow">Your power match</p>
+                    <div class="rec-header">
+                        <p class="eyebrow">Your power match</p>
+                        <span class="rec-context" id="recommendation-context">Car • Petrol</span>
+                    </div>
                     <h3 id="recommendation-title">Exide MLDIN50</h3>
+                    <div class="rec-specs" id="recommendation-specs">
+                        <span>12V • 50Ah</span>
+                        <span>48M Warranty</span>
+                        <span>Free Fitment</span>
+                    </div>
                     <p id="recommendation-copy">A dependable 12V choice for everyday city driving, with free fitment
-                        included.</p>
-                    <div class="recommendation-actions"><a class="button button-primary" id="recommendation-link"
+                        and old battery exchange value included.</p>
+                    <div class="recommendation-actions">
+                        <a class="button button-primary" id="recommendation-link"
                             href="https://wa.me/917095240140?text=Hi%20Bhavani%20Batteries,%20please%20help%20me%20with%20my%20recommendation."
-                            target="_blank" rel="noreferrer">Book this battery <span>↗</span></a><button type="button"
-                            class="reset-link" id="reset-finder">Start over</button></div>
+                            target="_blank" rel="noreferrer">Book on WhatsApp <span>↗</span></a>
+                        <a class="button button-dark-outline" href="tel:+917095240140">Call for live price</a>
+                    </div>
+                    <button type="button" class="reset-link" id="reset-finder">← Change selections</button>
                 </div>
             </div>
         </section>
@@ -119,13 +288,59 @@
             <div class="section-intro reveal">
                 <p class="eyebrow"><span>03</span> Brands we trust</p>
                 <h2>Only names<br /><em>that last.</em></h2>
+                <p>Authorized multi-brand stock with fresh manufacturing dates and direct manufacturer warranty. Tap a brand to match it above.</p>
             </div>
             <div class="brand-list reveal-delay">
-                <div><strong>EXIDE</strong><span>Made for India</span></div>
-                <div><strong>AMARON</strong><span>Built to perform</span></div>
-                <div><strong>LUMINOUS</strong><span>Powering homes</span></div>
-                <div><strong>SF <i>SONIC</i></strong><span>Drive with confidence</span></div>
-                <div><strong>TATA <i>GREEN</i></strong><span>Energy in motion</span></div>
+                <button type="button" class="brand-item" data-brand="Exide">
+                    <div class="brand-name">
+                        <strong>EXIDE</strong>
+                        <small>Cars • 2-Wheelers • Inverters</small>
+                    </div>
+                    <div class="brand-right">
+                        <span>Made for India</span>
+                        <i>Match ↗</i>
+                    </div>
+                </button>
+                <button type="button" class="brand-item" data-brand="Amaron">
+                    <div class="brand-name">
+                        <strong>AMARON</strong>
+                        <small>Zero-maintenance high cranking</small>
+                    </div>
+                    <div class="brand-right">
+                        <span>Built to perform</span>
+                        <i>Match ↗</i>
+                    </div>
+                </button>
+                <button type="button" class="brand-item" data-brand="Luminous">
+                    <div class="brand-name">
+                        <strong>LUMINOUS</strong>
+                        <small>Tall tubular backup systems</small>
+                    </div>
+                    <div class="brand-right">
+                        <span>Powering homes</span>
+                        <i>Match ↗</i>
+                    </div>
+                </button>
+                <button type="button" class="brand-item" data-brand="SF Sonic">
+                    <div class="brand-name">
+                        <strong>SF <em>SONIC</em></strong>
+                        <small>Heavy-duty daily commuters</small>
+                    </div>
+                    <div class="brand-right">
+                        <span>Drive with confidence</span>
+                        <i>Match ↗</i>
+                    </div>
+                </button>
+                <button type="button" class="brand-item" data-brand="Tata Green">
+                    <div class="brand-name">
+                        <strong>TATA <em>GREEN</em></strong>
+                        <small>Commercial &amp; SUV endurance</small>
+                    </div>
+                    <div class="brand-right">
+                        <span>Energy in motion</span>
+                        <i>Match ↗</i>
+                    </div>
+                </button>
             </div>
         </section>
 
@@ -139,29 +354,49 @@
                     have to.</p>
             </div>
             <div class="service-grid section-grid">
-                <article class="service-card active"><span class="service-num">01</span>
+                <article class="service-card active" tabindex="0">
+                    <div class="service-top">
+                        <span class="service-num">01</span>
+                        <span class="service-tag">At showroom</span>
+                    </div>
                     <div>
                         <h3>New battery<br />replacement</h3>
-                        <p>Right size. Right capacity. Fitted while you wait.</p>
-                    </div><span class="service-arrow">↗</span>
+                        <p>Right size. Right capacity. Fitted and tested while you wait.</p>
+                    </div>
+                    <span class="service-arrow" aria-hidden="true">↗</span>
                 </article>
-                <article class="service-card"><span class="service-num">02</span>
+                <article class="service-card" tabindex="0">
+                    <div class="service-top">
+                        <span class="service-num">02</span>
+                        <span class="service-tag">Hyderabad local</span>
+                    </div>
                     <div>
-                        <h3>Doorstep delivery<br />& fitting</h3>
-                        <p>Fast local delivery, with a proper installation.</p>
-                    </div><span class="service-arrow">↗</span>
+                        <h3>Doorstep delivery<br />&amp; fitting</h3>
+                        <p>Fast dispatch to your home or roadside with proper installation.</p>
+                    </div>
+                    <span class="service-arrow" aria-hidden="true">↗</span>
                 </article>
-                <article class="service-card"><span class="service-num">03</span>
+                <article class="service-card" tabindex="0">
+                    <div class="service-top">
+                        <span class="service-num">03</span>
+                        <span class="service-tag">Instant value</span>
+                    </div>
                     <div>
-                        <h3>Exchange &<br />scrap buyback</h3>
-                        <p>Clear value for your old battery, no guesswork.</p>
-                    </div><span class="service-arrow">↗</span>
+                        <h3>Exchange &amp;<br />scrap buyback</h3>
+                        <p>Clear trade-in value for your old battery, with zero guesswork.</p>
+                    </div>
+                    <span class="service-arrow" aria-hidden="true">↗</span>
                 </article>
-                <article class="service-card"><span class="service-num">04</span>
+                <article class="service-card" tabindex="0">
+                    <div class="service-top">
+                        <span class="service-num">04</span>
+                        <span class="service-tag">Home &amp; office</span>
+                    </div>
                     <div>
-                        <h3>Inverter setup &<br />health diagnostics</h3>
-                        <p>Backup power tuned for how your home works.</p>
-                    </div><span class="service-arrow">↗</span>
+                        <h3>Inverter setup &amp;<br />health diagnostics</h3>
+                        <p>Load-matched backup power and digital charging checks.</p>
+                    </div>
+                    <span class="service-arrow" aria-hidden="true">↗</span>
                 </article>
             </div>
         </section>
@@ -170,26 +405,59 @@
             <div class="contact-copy reveal">
                 <p class="eyebrow"><span>05</span> Come say hello</p>
                 <h2>Your next start<br />is <em>closer</em> than you think.</h2>
-                <p>Drop by for honest advice, or let us bring the right battery to your doorstep.</p>
-                <div class="contact-actions"><a class="button button-primary"
+                <p>Drop by for honest battery testing, or let us bring the right replacement directly to your doorstep.</p>
+                <div class="contact-actions">
+                    <a class="button button-primary"
                         href="https://wa.me/917095240140?text=Hi%20Bhavani%20Batteries,%20I%20need%20help."
-                        target="_blank" rel="noreferrer">Chat on WhatsApp <span>↗</span></a><a
-                        class="button button-outline" href="tel:+917095240140">Call +91 70952 40140</a><a
-                        class="button button-outline" href="tel:+917981392848">Call +91 79813 92848</a></div>
+                        target="_blank" rel="noreferrer">Chat on WhatsApp <span>↗</span></a>
+                    <div class="phone-stack">
+                        <a class="button button-outline" href="tel:+917095240140">Call +91 70952 40140</a>
+                        <a class="button button-outline" href="tel:+917981392848">Call +91 79813 92848</a>
+                    </div>
+                </div>
             </div>
+
             <div class="map-card reveal-delay">
-                <div class="map-lines"></div><span class="map-pin">+</span>
-                <div class="map-label"><strong>Bhavani Batteries</strong><span>Nadergul Bus Stop<br />Hyderabad,
-                        Telangana</span><a href="https://maps.google.com/?q=Nadergul+Bus+Stop+Hyderabad" target="_blank"
-                        rel="noreferrer">Get directions ↗</a></div>
-                <div class="hours"><span>MON — SAT</span><strong>8:30 AM — 8:30
-                        PM</strong><span>SUNDAY</span><strong>9:00 AM — 2:00 PM</strong></div>
+                <div class="map-lines" aria-hidden="true"></div>
+                <div class="map-glow" aria-hidden="true"></div>
+                <div class="hours">
+                    <div class="open-pill" id="open-status"><span class="status-dot"></span> Checking hours</div>
+                    <div class="hours-list">
+                        <div><span>MON — SAT</span><strong>8:30 AM — 8:30 PM</strong></div>
+                        <div><span>SUNDAY</span><strong>9:00 AM — 2:00 PM</strong></div>
+                    </div>
+                </div>
+                <span class="map-pin" aria-hidden="true">+</span>
+                <div class="map-label">
+                    <strong>Bhavani Batteries</strong>
+                    <span>Nadergul Bus Stop, Hyderabad, Telangana</span>
+                    <a href="https://maps.google.com/?q=Nadergul+Bus+Stop+Hyderabad" target="_blank"
+                        rel="noreferrer">Get directions on Maps ↗</a>
+                </div>
             </div>
         </section>
     </main>
-    <footer class="site-footer"><a class="logo" href="#top"><span
-                class="logo-mark">B</span><span>BHAVANI<br /><b>BATTERIES</b></span></a><span>Power that keeps you
-            moving.</span><span>© 2026 Bhavani Batteries</span></footer>
+
+    <footer class="site-footer">
+        <a class="logo" href="#top">
+            <img class="logo-mark" src="assets/logo.png" alt="Bhavani Batteries Durga Matha emblem" width="44"
+                height="44" />
+            <span>BHAVANI<br /><b>BATTERIES</b></span>
+        </a>
+        <span class="footer-tagline">Power that keeps you moving.</span>
+        <div class="footer-right">
+            <span>© 2026 Bhavani Batteries</span>
+            <a href="#top" class="back-top">Top ↑</a>
+        </div>
+    </footer>
+
+    <nav class="mobile-dock" aria-label="Quick actions">
+        <a href="tel:+917095240140" class="dock-btn">Call now</a>
+        <a href="#find" class="dock-btn dock-primary">Find battery</a>
+        <a href="https://wa.me/917095240140?text=Hi%20Bhavani%20Batteries,%20I%20need%20a%20battery."
+            target="_blank" rel="noreferrer" class="dock-btn">WhatsApp</a>
+    </nav>
+
     <script type="module" src="app.js"></script>
 </body>
 
