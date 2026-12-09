@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { vehicleCatalog, quickPickIds } from './fitment-data.js';
 
 const canvasHost = document.querySelector('#battery-canvas');
 const fallback = document.querySelector('.webgl-fallback');
@@ -893,7 +894,7 @@ window.addEventListener('resize', () => {
     if (window.innerWidth > 768) setMenuOpen(false);
 });
 
-// Smart Battery Finder
+// Smart Vehicle Search & Battery Finder
 const usageConfig = {
     Car: {
         label: 'Fuel type',
@@ -925,18 +926,18 @@ const recommendationCatalog = {
         baseCopy: 'A dependable 12V choice for smooth city ignition, with free doorstep fitting and instant old-battery buyback.'
     },
     '2-wheeler': {
-        Exide: { model: 'Exide Xplore XLTZ5', specs: ['12V • 5Ah', '48M Warranty', 'VRLA Sealed'] },
-        Amaron: { model: 'Amaron Pro Rider AP-BTZ5L', specs: ['12V • 5Ah', '48M Warranty', 'Spill-Proof'] },
+        Exide: { model: 'Exide Xplore XLTZ5A', specs: ['12V • 5Ah', '48M Warranty', 'VRLA Sealed'] },
+        Amaron: { model: 'Amaron Pro Rider APBTZ5L', specs: ['12V • 5Ah', '48M Warranty', 'Spill-Proof'] },
         'SF Sonic': { model: 'SF Sonic Mobiker', specs: ['12V • 5Ah', '48M Warranty', 'Free Fitment'] },
         'Tata Green': { model: 'Tata Green Moto Z5', specs: ['12V • 5Ah', '48M Warranty', 'AGM Tech'] },
-        Luminous: { model: 'Amaron Pro Rider AP-BTZ5L', specs: ['12V • 5Ah', '48M Warranty', 'Spill-Proof'] },
-        default: { model: 'Amaron Pro Rider AP-BTZ5L', specs: ['12V • 5Ah', '48M Warranty', 'Spill-Proof'] },
+        Luminous: { model: 'Amaron Pro Rider APBTZ5L', specs: ['12V • 5Ah', '48M Warranty', 'Spill-Proof'] },
+        default: { model: 'Amaron Pro Rider APBTZ5L', specs: ['12V • 5Ah', '48M Warranty', 'Spill-Proof'] },
         cruiserSpecs: ['12V • 9Ah', '48M Warranty', 'High Crank'],
         baseCopy: 'Factory-charged, vibration-resistant VRLA power for crisp electric starts on every daily ride.'
     },
     Commercial: {
         Exide: { model: 'Exide Xpress XP1000', specs: ['12V • 100Ah', '36M Warranty', 'Heavy Duty'] },
-        Amaron: { model: 'Amaron HiWay 100Ah', specs: ['12V • 100Ah', '42M Warranty', 'High Endurance'] },
+        Amaron: { model: 'Amaron Hi-Way 100Ah', specs: ['12V • 100Ah', '42M Warranty', 'High Endurance'] },
         'SF Sonic': { model: 'SF Sonic Trucker', specs: ['12V • 100Ah', '36M Warranty', 'High Crank'] },
         'Tata Green': { model: 'Tata Green Commercial Volt', specs: ['12V • 100Ah', '42M Warranty', 'Vibration Shield'] },
         Luminous: { model: 'Exide Xpress XP1000', specs: ['12V • 100Ah', '36M Warranty', 'Heavy Duty'] },
@@ -946,7 +947,7 @@ const recommendationCatalog = {
     },
     'Home inverter': {
         Exide: { model: 'Exide InvaTubular IT500', specs: ['12V • 150Ah', '60M Warranty', 'Tall Tubular'] },
-        Amaron: { model: 'Amaron Current CR1500', specs: ['12V • 150Ah', '60M Warranty', 'Low Water Loss'] },
+        Amaron: { model: 'Amaron Current CR 1500', specs: ['12V • 150Ah', '60M Warranty', 'Low Water Loss'] },
         Luminous: { model: 'Luminous Red Charge RC 18000', specs: ['12V • 150Ah', '48M Warranty', 'Deep Cycle'] },
         'SF Sonic': { model: 'SF Sonic PowerBox Tubular', specs: ['12V • 150Ah', '48M Warranty', 'Fast Recharge'] },
         'Tata Green': { model: 'Luminous Red Charge RC 18000', specs: ['12V • 150Ah', '48M Warranty', 'Deep Cycle'] },
@@ -966,60 +967,356 @@ const panel = document.querySelector('.finder-panel');
 const step1Badge = document.querySelector('.finder-step[data-step="1"]');
 const step2Badge = document.querySelector('.finder-step[data-step="2"]');
 
-function syncUsageOptions(vehicle) {
-    const config = usageConfig[vehicle] || usageConfig.Car;
+const searchInput = document.querySelector('#vehicle-search');
+const clearSearchBtn = document.querySelector('#clear-search');
+const searchDropdown = document.querySelector('#search-results');
+const matchedHint = document.querySelector('#matched-hint');
+const quickPicksHost = document.querySelector('#quick-picks');
+const fitmentCompareEl = document.querySelector('#fitment-compare');
+
+let selectedVehicle = null;
+
+function getActiveCategory() {
+    return document.querySelector('[data-choice-group="vehicle"] .choice.active')?.dataset.value || 'Car';
+}
+
+function setActiveCategory(category) {
+    vehicleButtons.forEach((item) => {
+        item.classList.toggle('active', item.dataset.value === category);
+    });
+}
+
+function syncUsageOptions(category) {
+    if (selectedVehicle && selectedVehicle.category === category) {
+        if (usageLabelEl) usageLabelEl.textContent = 'Variant / Fuel';
+        if (usageSelect) {
+            usageSelect.innerHTML = '';
+            selectedVehicle.variants.forEach((variant, idx) => {
+                const option = document.createElement('option');
+                option.value = String(idx);
+                option.textContent = variant.label;
+                usageSelect.appendChild(option);
+            });
+        }
+        return;
+    }
+
+    const config = usageConfig[category] || usageConfig.Car;
     if (usageLabelEl) usageLabelEl.textContent = config.label;
     if (usageSelect) {
-        usageSelect.innerHTML = config.options
-            .map((opt) => `<option value="${opt}">${opt}</option>`)
-            .join('');
+        usageSelect.innerHTML = '';
+        config.options.forEach((opt) => {
+            const option = document.createElement('option');
+            option.value = opt;
+            option.textContent = opt;
+            usageSelect.appendChild(option);
+        });
     }
 }
 
+function renderQuickPicks(category) {
+    if (!quickPicksHost) return;
+    const ids = quickPickIds[category] || quickPickIds.Car;
+    quickPicksHost.innerHTML = '';
+
+    ids.forEach((id) => {
+        const entry = vehicleCatalog.find((v) => v.id === id);
+        if (!entry) return;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'quick-chip';
+        if (selectedVehicle?.id === entry.id) btn.classList.add('active');
+        btn.textContent = entry.name
+            .replace('Maruti Suzuki ', '')
+            .replace(' (3G / 4G / 5G / 6G / 125)', '')
+            .replace(' Plus / Pro / iSmart', '')
+            .replace(' / Bullet / Meteor 350', ' 350')
+            .replace(' / Crysta / Hycross', '')
+            .replace(' (Diesel / Mint / Zip / Mega)', '')
+            .replace(' (Strong / Xpress)', '')
+            .replace(' Light Truck', '')
+            .replace(' 150 / 180 / 220F / NS', ' 150/220')
+            .replace(' 160 / 180 / 200', '')
+            .replace(' (700VA–900VA)', '')
+            .replace(' (900VA–1100VA)', '')
+            .replace(' (1100VA–1400VA)', '')
+            .replace(' (1400VA–2000VA)', '');
+
+        btn.addEventListener('click', () => selectCatalogVehicle(entry));
+        quickPicksHost.appendChild(btn);
+    });
+}
+
+function findCatalogMatches(rawQuery) {
+    const q = rawQuery.trim().toLowerCase();
+    if (!q) return [];
+    const tokens = q.split(/\s+/);
+    const activeCat = getActiveCategory();
+
+    const scored = [];
+    vehicleCatalog.forEach((item) => {
+        const haystack = `${item.name} ${item.make} ${item.category} ${item.aliases.join(' ')}`.toLowerCase();
+        if (!tokens.every((token) => haystack.includes(token))) return;
+
+        let score = 0;
+        const nameLow = item.name.toLowerCase();
+        if (nameLow === q || item.aliases.some((a) => a === q)) score += 100;
+        if (nameLow.startsWith(q) || item.aliases.some((a) => a.startsWith(q))) score += 40;
+        if (item.category === activeCat) score += 10;
+        scored.push({ item, score });
+    });
+
+    scored.sort((a, b) => b.score - a.score || a.item.name.localeCompare(b.item.name));
+    return scored.slice(0, 8).map((entry) => entry.item);
+}
+
+function renderSearchDropdown(matches) {
+    if (!searchDropdown) return;
+    searchDropdown.innerHTML = '';
+
+    if (matches.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'search-empty';
+        empty.textContent = 'No exact model match — select category & submit for general advice.';
+        searchDropdown.appendChild(empty);
+        searchDropdown.hidden = false;
+        return;
+    }
+
+    matches.forEach((item, index) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'search-option';
+        btn.setAttribute('role', 'option');
+        if (index === 0) btn.classList.add('highlighted');
+
+        const title = document.createElement('strong');
+        title.textContent = item.name;
+        const badge = document.createElement('span');
+        badge.textContent = item.category;
+
+        btn.appendChild(title);
+        btn.appendChild(badge);
+        btn.addEventListener('click', () => selectCatalogVehicle(item));
+        searchDropdown.appendChild(btn);
+    });
+
+    searchDropdown.hidden = false;
+}
+
+function selectCatalogVehicle(vehicle) {
+    selectedVehicle = vehicle;
+    setActiveCategory(vehicle.category);
+    if (searchInput) searchInput.value = vehicle.name;
+    if (clearSearchBtn) clearSearchBtn.hidden = false;
+    if (searchDropdown) searchDropdown.hidden = true;
+    if (matchedHint) {
+        matchedHint.textContent = `✓ Matched ${vehicle.name} (${vehicle.category}) — pick variant & brand below`;
+        matchedHint.hidden = false;
+    }
+    syncUsageOptions(vehicle.category);
+    renderQuickPicks(vehicle.category);
+}
+
+function clearVehicleSelection({ clearInput = true } = {}) {
+    selectedVehicle = null;
+    if (clearInput && searchInput) searchInput.value = '';
+    if (clearSearchBtn) clearSearchBtn.hidden = !searchInput?.value;
+    if (searchDropdown) searchDropdown.hidden = true;
+    if (matchedHint) matchedHint.hidden = true;
+    const category = getActiveCategory();
+    syncUsageOptions(category);
+    renderQuickPicks(category);
+}
+
+searchInput?.addEventListener('input', () => {
+    const val = searchInput.value;
+    if (clearSearchBtn) clearSearchBtn.hidden = !val;
+
+    if (selectedVehicle && val.trim() !== selectedVehicle.name) {
+        selectedVehicle = null;
+        if (matchedHint) matchedHint.hidden = true;
+        syncUsageOptions(getActiveCategory());
+        renderQuickPicks(getActiveCategory());
+    }
+
+    if (!val.trim()) {
+        if (searchDropdown) searchDropdown.hidden = true;
+        return;
+    }
+
+    const matches = findCatalogMatches(val);
+    renderSearchDropdown(matches);
+});
+
+searchInput?.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' && searchDropdown && !searchDropdown.hidden) {
+        const matches = findCatalogMatches(searchInput.value);
+        if (matches.length > 0) {
+            event.preventDefault();
+            selectCatalogVehicle(matches[0]);
+        }
+    } else if (event.key === 'Escape' && searchDropdown) {
+        searchDropdown.hidden = true;
+    }
+});
+
+clearSearchBtn?.addEventListener('click', () => {
+    clearVehicleSelection({ clearInput: true });
+    searchInput?.focus();
+});
+
+document.addEventListener('click', (event) => {
+    if (searchDropdown && !searchDropdown.hidden && !event.target.closest('.search-block')) {
+        searchDropdown.hidden = true;
+    }
+});
+
 vehicleButtons.forEach((choice) => {
     choice.addEventListener('click', () => {
-        vehicleButtons.forEach((item) => item.classList.remove('active'));
-        choice.classList.add('active');
-        syncUsageOptions(choice.dataset.value);
+        const nextCat = choice.dataset.value;
+        setActiveCategory(nextCat);
+        if (selectedVehicle && selectedVehicle.category !== nextCat) {
+            clearVehicleSelection({ clearInput: true });
+        } else {
+            syncUsageOptions(nextCat);
+            renderQuickPicks(nextCat);
+        }
     });
 });
 
-finderForm?.addEventListener('submit', (event) => {
-    event.preventDefault();
-    const vehicle = document.querySelector('[data-choice-group="vehicle"] .choice.active')?.dataset.value || 'Car';
-    const usage = usageSelect?.value || '';
-    const brand = brandSelect?.value || 'Any trusted brand';
+renderQuickPicks(getActiveCategory());
 
-    const category = recommendationCatalog[vehicle] || recommendationCatalog.Car;
-    const entry = category[brand] || category.default;
-    let specs = [...entry.specs];
-    let copy = category.baseCopy;
-
-    if (vehicle === 'Car' && usage === 'Diesel') {
-        specs = ['12V • 65Ah', specs[1], specs[2]];
-        copy = category.dieselBoost;
-    } else if (vehicle === '2-wheeler' && usage === 'Cruiser / Sports') {
-        specs = category.cruiserSpecs;
-    } else if (vehicle === 'Commercial' && usage === 'Heavy Truck / Bus') {
-        specs = category.heavySpecs;
-    } else if (vehicle === 'Home inverter' && (usage === '3+ BHK Home' || usage === 'Shop / Office')) {
-        specs = category.largeSpecs;
+function renderCompareCards(items) {
+    if (!fitmentCompareEl) return;
+    fitmentCompareEl.innerHTML = '';
+    if (!items || items.length === 0) {
+        fitmentCompareEl.hidden = true;
+        return;
     }
 
+    items.forEach(({ label, value }) => {
+        const card = document.createElement('div');
+        card.className = 'fitment-brand-card';
+        const span = document.createElement('span');
+        span.textContent = label;
+        const strong = document.createElement('strong');
+        strong.textContent = value;
+        card.appendChild(span);
+        card.appendChild(strong);
+        fitmentCompareEl.appendChild(card);
+    });
+    fitmentCompareEl.hidden = false;
+}
+
+finderForm?.addEventListener('submit', (event) => {
+    event.preventDefault();
+
+    const rawQuery = searchInput?.value.trim() || '';
+    if (!selectedVehicle && rawQuery) {
+        const matches = findCatalogMatches(rawQuery);
+        const q = rawQuery.toLowerCase();
+        if (
+            matches.length === 1 ||
+            (matches.length > 0 &&
+                (matches[0].name.toLowerCase() === q || matches[0].aliases.some((a) => a === q)))
+        ) {
+            selectCatalogVehicle(matches[0]);
+        }
+    }
+
+    const brand = brandSelect?.value || 'Any trusted brand';
     const titleEl = document.querySelector('#recommendation-title');
     const contextEl = document.querySelector('#recommendation-context');
     const specsEl = document.querySelector('#recommendation-specs');
     const copyEl = document.querySelector('#recommendation-copy');
     const waLinkEl = document.querySelector('#recommendation-link');
 
-    if (titleEl) titleEl.textContent = entry.model;
-    if (contextEl) contextEl.textContent = `${vehicle} • ${usage}`;
-    if (specsEl) specsEl.innerHTML = specs.map((item) => `<span>${item}</span>`).join('');
-    if (copyEl) copyEl.textContent = copy;
+    if (selectedVehicle) {
+        const variantIdx = Number(usageSelect?.value) || 0;
+        const variant = selectedVehicle.variants[variantIdx] || selectedVehicle.variants[0];
 
-    if (waLinkEl) {
-        const message = `Hi Bhavani Batteries, I need a quote for ${entry.model} (${vehicle} - ${usage}, Brand preference: ${brand}).`;
-        waLinkEl.href = `https://wa.me/917095240140?text=${encodeURIComponent(message)}`;
+        let primaryModel = `${variant.specCode} (${variant.ah})`;
+        if (brand === 'Exide') primaryModel = variant.exide;
+        else if (brand === 'Amaron') primaryModel = variant.amaron;
+        else if (brand === 'Luminous') primaryModel = variant.luminous || variant.exide;
+        else if (brand === 'SF Sonic' || brand === 'Tata Green') {
+            primaryModel = `${brand} ${variant.specCode} (${variant.ah})`;
+        } else if (selectedVehicle.category === 'Home inverter' && variant.luminous) {
+            primaryModel = variant.luminous;
+        }
+
+        const specs = [`12V • ${variant.ah}`, `Code: ${variant.specCode}`, 'Free Fitment'];
+        const compareList = [
+            { label: 'Exide Match', value: variant.exide },
+            { label: 'Amaron Match', value: variant.amaron }
+        ];
+        if (variant.luminous) {
+            compareList.push({ label: 'Luminous Match', value: variant.luminous });
+        }
+
+        if (titleEl) titleEl.textContent = primaryModel;
+        if (contextEl) contextEl.textContent = `${selectedVehicle.name} • ${variant.label}`;
+        if (specsEl) {
+            specsEl.innerHTML = '';
+            specs.forEach((item) => {
+                const badge = document.createElement('span');
+                badge.textContent = item;
+                specsEl.appendChild(badge);
+            });
+        }
+        renderCompareCards(compareList);
+        if (copyEl) copyEl.textContent = variant.note;
+
+        if (waLinkEl) {
+            const message = `Hi Bhavani Batteries, I need a battery for ${selectedVehicle.name} (${variant.label}). Recommended spec: ${variant.specCode} (${variant.ah}), Brand: ${brand} (${primaryModel}).`;
+            waLinkEl.href = `https://wa.me/917095240140?text=${encodeURIComponent(message)}`;
+        }
+    } else {
+        const vehicle = getActiveCategory();
+        const usage = usageSelect?.value || '';
+        const category = recommendationCatalog[vehicle] || recommendationCatalog.Car;
+        const entry = category[brand] || category.default;
+        let specs = [...entry.specs];
+        let copy = category.baseCopy;
+
+        if (vehicle === 'Car' && usage === 'Diesel') {
+            specs = ['12V • 65Ah', specs[1], specs[2]];
+            copy = category.dieselBoost;
+        } else if (vehicle === '2-wheeler' && usage === 'Cruiser / Sports') {
+            specs = category.cruiserSpecs;
+        } else if (vehicle === 'Commercial' && usage === 'Heavy Truck / Bus') {
+            specs = category.heavySpecs;
+        } else if (vehicle === 'Home inverter' && (usage === '3+ BHK Home' || usage === 'Shop / Office')) {
+            specs = category.largeSpecs;
+        }
+
+        if (rawQuery) {
+            copy = `General ${vehicle} match for "${rawQuery}". Please verify terminal layout & exact model year with our Hyderabad specialist.`;
+        }
+
+        if (titleEl) titleEl.textContent = entry.model;
+        if (contextEl) contextEl.textContent = rawQuery ? `${rawQuery} • ${vehicle}` : `${vehicle} • ${usage}`;
+        if (specsEl) {
+            specsEl.innerHTML = '';
+            specs.forEach((item) => {
+                const badge = document.createElement('span');
+                badge.textContent = item;
+                specsEl.appendChild(badge);
+            });
+        }
+        renderCompareCards([
+            { label: 'Exide Option', value: category.Exide.model },
+            { label: 'Amaron Option', value: category.Amaron.model }
+        ]);
+        if (copyEl) copyEl.textContent = copy;
+
+        if (waLinkEl) {
+            const labelText = rawQuery ? `${rawQuery} (${vehicle} - ${usage})` : `${vehicle} - ${usage}`;
+            const message = `Hi Bhavani Batteries, I need a quote for ${entry.model} for ${labelText}, Brand preference: ${brand}.`;
+            waLinkEl.href = `https://wa.me/917095240140?text=${encodeURIComponent(message)}`;
+        }
     }
 
     if (recommendationEl) recommendationEl.hidden = false;

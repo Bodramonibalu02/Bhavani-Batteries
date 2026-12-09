@@ -274,8 +274,23 @@
                 <div class="progress" aria-hidden="true"><span></span></div>
 
                 <form id="finder-form">
+                    <div class="search-block">
+                        <label for="vehicle-search">Search your car, bike, truck or inverter</label>
+                        <div class="search-input-wrap">
+                            <input id="vehicle-search" type="search" autocomplete="off"
+                                placeholder="e.g. Swift, Activa, Creta, Classic 350, Tata Ace..."
+                                aria-label="Search vehicle or inverter model" aria-autocomplete="list"
+                                aria-controls="search-results" />
+                            <button type="button" id="clear-search" class="clear-search"
+                                aria-label="Clear vehicle search" hidden>×</button>
+                        </div>
+                        <div class="search-dropdown" id="search-results" role="listbox" hidden></div>
+                        <p class="matched-hint" id="matched-hint" hidden></p>
+                        <div class="quick-picks" id="quick-picks" aria-label="Popular models"></div>
+                    </div>
+
                     <div class="field-block">
-                        <label>What needs power?</label>
+                        <label>Or browse by category</label>
                         <div class="choice-grid" data-choice-group="vehicle">
                             <button type="button" class="choice active" data-value="Car">
                                 <span class="choice-num">01</span>
@@ -340,6 +355,7 @@
                         <span>48M Warranty</span>
                         <span>Free Fitment</span>
                     </div>
+                    <div class="fitment-compare" id="fitment-compare" hidden></div>
                     <p id="recommendation-copy">A dependable 12V choice for everyday city driving, with free fitment
                         and old battery exchange value included.</p>
                     <div class="recommendation-actions">
