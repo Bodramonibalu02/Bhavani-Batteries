@@ -1320,7 +1320,7 @@ finderForm?.addEventListener('submit', (event) => {
 
         if (waLinkEl) {
             const message = `Hi Bhavani Batteries, I need a battery for ${selectedVehicle.name} (${variant.label}). Recommended spec: ${variant.specCode} (${variant.ah}), Brand: ${brand} (${primaryModel}).`;
-            waLinkEl.href = `https://wa.me/917095240140?text=${encodeURIComponent(message)}`;
+            waLinkEl.href = `https://wa.me/917981392848?text=${encodeURIComponent(message)}`;
         }
     } else {
         const vehicle = getActiveCategory();
@@ -1369,7 +1369,7 @@ finderForm?.addEventListener('submit', (event) => {
         if (waLinkEl) {
             const labelText = rawQuery ? `${rawQuery} (${vehicle} - ${usage})` : `${vehicle} - ${usage}`;
             const message = `Hi Bhavani Batteries, I need a quote for ${entry.model} for ${labelText}, Brand preference: ${brand}.`;
-            waLinkEl.href = `https://wa.me/917095240140?text=${encodeURIComponent(message)}`;
+            waLinkEl.href = `https://wa.me/917981392848?text=${encodeURIComponent(message)}`;
         }
     }
 
