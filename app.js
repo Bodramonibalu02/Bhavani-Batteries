@@ -7,30 +7,63 @@ const stageVoltage = document.querySelector('#stage-voltage');
 const stageModel = document.querySelector('#stage-model');
 const spinToggle = document.querySelector('#spin-toggle');
 const presetButtons = document.querySelectorAll('.preset-btn');
+const hotspotOne = document.querySelector('.hotspot-one');
+const hotspotTwo = document.querySelector('.hotspot-two');
 
 const stagePresets = {
     car: {
         voltage: '12V • 50Ah',
         model: 'EXIDE MLDIN50',
-        badge: '12V PRO',
-        scale: [1, 1, 1]
+        desktopDist: 6.1,
+        mobileDist: 7.4,
+        hotspots: [
+            {
+                title: 'Magic-eye + DIN posts',
+                detail: 'Built-in hydrometer charge indicator with corrosion-resistant forged DIN lead terminals.'
+            },
+            {
+                title: 'High-crank calcium plates',
+                detail: '50Ah heavy-duty grid alloy engineered for instant starts and full AC load in city traffic.'
+            }
+        ]
     },
     bike: {
         voltage: '12V • 5Ah',
         model: 'AMARON PRO BIKE',
-        badge: 'AGM 2W',
-        scale: [0.74, 0.72, 0.7]
+        desktopDist: 5.1,
+        mobileDist: 6.2,
+        hotspots: [
+            {
+                title: 'Bolt-on brass terminals',
+                detail: 'L-shaped nut-and-bolt brass terminals lock securely against scooter and bike vibration.'
+            },
+            {
+                title: 'Sealed VRLA / AGM cells',
+                detail: 'Factory-activated spill-proof design with zero distilled water top-up needed.'
+            }
+        ]
     },
     inverter: {
-        voltage: '12V • 150Ah',
-        model: 'LUMINOUS RED CHARGE',
-        badge: 'TALL TUBULAR',
-        scale: [0.92, 1.24, 0.94]
+        voltage: '12V • 150Ah + UPS',
+        model: 'LUMINOUS INVERTER + TUBULAR',
+        desktopDist: 7.3,
+        mobileDist: 8.9,
+        hotspots: [
+            {
+                title: 'Pure sine-wave UPS',
+                detail: 'Smart digital inverter with LCD mains/backup status, rear cooling fan, and heavy DC cables.'
+            },
+            {
+                title: 'Tubular + 6 float caps',
+                detail: '150Ah tall tubular deep-cycle tank with 6 water-level float indicators and acid sight window.'
+            }
+        ]
     }
 };
 
-let targetScale = new THREE.Vector3(1, 1, 1);
-let drawPlateTexture = null;
+let activePresetKey = 'car';
+let switchPresetVisual = null;
+let targetCameraDist = 6.1;
 
 function createBatteryScene() {
     if (!canvasHost || !window.WebGLRenderingContext) {
@@ -44,14 +77,22 @@ function createBatteryScene() {
         const height = Math.max(canvasHost.clientHeight, 240);
         const camera = new THREE.PerspectiveCamera(32, width / height, 0.1, 100);
 
-        const updateCameraDistance = (w, h) => {
+        const getPresetDistance = (presetKey, w, h) => {
+            const preset = stagePresets[presetKey] || stagePresets.car;
             const aspect = w / Math.max(h, 1);
-            const dist = aspect < 1.05 ? 7.6 : 6.7;
-            camera.aspect = aspect;
-            camera.position.set(dist * 0.62, dist * 0.34, dist * 0.88);
-            camera.updateProjectionMatrix();
+            return aspect < 1.05 ? preset.mobileDist : preset.desktopDist;
         };
-        updateCameraDistance(width, height);
+
+        targetCameraDist = getPresetDistance(activePresetKey, width, height);
+        let currentCameraDist = targetCameraDist;
+
+        camera.aspect = width / Math.max(height, 1);
+        camera.position.set(
+            currentCameraDist * 0.56,
+            currentCameraDist * 0.28,
+            currentCameraDist * 0.88
+        );
+        camera.updateProjectionMatrix();
 
         const renderer = new THREE.WebGLRenderer({
             antialias: true,
@@ -66,180 +107,633 @@ function createBatteryScene() {
         const root = new THREE.Group();
         scene.add(root);
 
-        const group = new THREE.Group();
-        group.rotation.y = -0.32;
-        root.add(group);
+        const stageGroup = new THREE.Group();
+        stageGroup.rotation.y = -0.32;
+        root.add(stageGroup);
 
-        const shellMaterial = new THREE.MeshStandardMaterial({
-            color: 0x1e2c26,
-            roughness: 0.34,
-            metalness: 0.28
-        });
-        const topMaterial = new THREE.MeshStandardMaterial({
-            color: 0x45564b,
-            roughness: 0.25,
-            metalness: 0.5
-        });
-        const darkMaterial = new THREE.MeshStandardMaterial({
-            color: 0x0d1312,
-            roughness: 0.32,
-            metalness: 0.22
-        });
-        const limeMaterial = new THREE.MeshStandardMaterial({
-            color: 0xd5f442,
-            emissive: 0x6f8a0f,
-            emissiveIntensity: 1.25,
-            roughness: 0.24
-        });
-        const steelMaterial = new THREE.MeshStandardMaterial({
-            color: 0xb7c0b8,
-            roughness: 0.2,
-            metalness: 0.82
-        });
-
-        const shell = new THREE.Mesh(new THREE.BoxGeometry(2.5, 2.55, 1.6), shellMaterial);
-        shell.position.y = 0.02;
-        group.add(shell);
-
-        const topLid = new THREE.Mesh(new THREE.BoxGeometry(2.58, 0.26, 1.66), topMaterial);
-        topLid.position.y = 1.4;
-        group.add(topLid);
-
-        const manifold = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.1, 0.92), darkMaterial);
-        manifold.position.set(0, 1.56, 0);
-        group.add(manifold);
-
-        const band = new THREE.Mesh(new THREE.BoxGeometry(2.56, 0.13, 1.66), limeMaterial);
-        band.position.y = 0.82;
-        group.add(band);
-
-        // 6 recessed cell caps along the top manifold
-        for (let i = 0; i < 6; i += 1) {
-            const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.05, 18), topMaterial);
-            cap.position.set(-0.75 + i * 0.3, 1.61, 0);
-            group.add(cap);
-        }
-
-        // Front nameplate
-        const labelBacking = new THREE.Mesh(new THREE.BoxGeometry(1.78, 0.82, 0.03), darkMaterial);
-        labelBacking.position.set(0, 0.12, 0.815);
-        group.add(labelBacking);
-
-        const labelCanvas = document.createElement('canvas');
-        labelCanvas.width = 640;
-        labelCanvas.height = 290;
-        const ctx = labelCanvas.getContext('2d');
-        const labelTexture = new THREE.CanvasTexture(labelCanvas);
-        labelTexture.colorSpace = THREE.SRGBColorSpace;
-
-        let currentBadge = stagePresets.car.badge;
+        // Shared brand emblem image for dynamic decals
         const logoImg = new Image();
         logoImg.src = 'assets/logo.png';
+        const decalRedrawFns = [];
 
-        drawPlateTexture = (badgeText) => {
-            currentBadge = badgeText;
-            ctx.fillStyle = '#0d1312';
-            ctx.fillRect(0, 0, labelCanvas.width, labelCanvas.height);
-            ctx.strokeStyle = '#d5f442';
-            ctx.lineWidth = 6;
-            ctx.strokeRect(16, 16, labelCanvas.width - 32, labelCanvas.height - 32);
+        // Shared realistic materials
+        const matCharcoalBody = new THREE.MeshStandardMaterial({ color: 0x1a2023, roughness: 0.44, metalness: 0.18 });
+        const matDarkTrim = new THREE.MeshStandardMaterial({ color: 0x0e1214, roughness: 0.36, metalness: 0.24 });
+        const matGunmetal = new THREE.MeshStandardMaterial({ color: 0x2d3539, roughness: 0.32, metalness: 0.52 });
+        const matSteel = new THREE.MeshStandardMaterial({ color: 0xc2c8c4, roughness: 0.22, metalness: 0.86 });
+        const matBrass = new THREE.MeshStandardMaterial({ color: 0xd9b24c, roughness: 0.28, metalness: 0.85 });
+        const matCrimson = new THREE.MeshStandardMaterial({ color: 0xc82623, roughness: 0.34, metalness: 0.12 });
+        const matLime = new THREE.MeshStandardMaterial({ color: 0xd5f442, emissive: 0x5b7208, emissiveIntensity: 0.75, roughness: 0.28 });
+        const matAmaronGreen = new THREE.MeshStandardMaterial({ color: 0x62b829, roughness: 0.32, metalness: 0.1 });
+        const matPearlTank = new THREE.MeshStandardMaterial({ color: 0xe6e4dc, roughness: 0.36, metalness: 0.08 });
+        const matClearDome = new THREE.MeshStandardMaterial({ color: 0xdff2ec, transparent: true, opacity: 0.45, roughness: 0.12, metalness: 0.1 });
+        const matRedCable = new THREE.MeshStandardMaterial({ color: 0xd92b24, roughness: 0.45, metalness: 0.08 });
+        const matBlackCable = new THREE.MeshStandardMaterial({ color: 0x171a1c, roughness: 0.52, metalness: 0.1 });
+        const matBlueCap = new THREE.MeshStandardMaterial({ color: 0x24569e, roughness: 0.35, metalness: 0.1 });
+        const matWhitePlastic = new THREE.MeshStandardMaterial({ color: 0xf4f4ee, roughness: 0.35, metalness: 0.05 });
+
+        function makeStickerTexture({ bg, accent, title, subtitle, specs, code }) {
+            const c = document.createElement('canvas');
+            c.width = 640;
+            c.height = 300;
+            const ctx = c.getContext('2d');
+            const tex = new THREE.CanvasTexture(c);
+            tex.colorSpace = THREE.SRGBColorSpace;
+
+            const draw = () => {
+                ctx.fillStyle = bg;
+                ctx.fillRect(0, 0, c.width, c.height);
+
+                // Top accent bar
+                ctx.fillStyle = accent;
+                ctx.fillRect(0, 0, c.width, 54);
+                ctx.fillStyle = '#0d1114';
+                ctx.font = '700 24px Arial, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText(code, 24, 36);
+
+                ctx.textAlign = 'right';
+                ctx.fillText(specs, c.width - 24, 36);
+
+                // Border
+                ctx.strokeStyle = accent;
+                ctx.lineWidth = 4;
+                ctx.strokeRect(8, 8, c.width - 16, c.height - 16);
+
+                const hasLogo = logoImg.complete && logoImg.naturalWidth > 0;
+                if (hasLogo) {
+                    ctx.drawImage(logoImg, 28, 76, 162, 162);
+                }
+
+                const textX = hasLogo ? 405 : c.width / 2;
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#ffffff';
+                ctx.font = `800 ${hasLogo ? 44 : 50}px Arial, sans-serif`;
+                ctx.fillText(title, textX, 136);
+
+                ctx.fillStyle = accent;
+                ctx.font = '600 24px Arial, sans-serif';
+                ctx.fillText(subtitle, textX, 178);
+
+                // Bottom spec strip
+                ctx.fillStyle = 'rgba(255,255,255,0.1)';
+                ctx.fillRect(hasLogo ? 215 : 80, 206, hasLogo ? 385 : 480, 48);
+                ctx.fillStyle = '#e9e8e1';
+                ctx.font = '700 20px Arial, sans-serif';
+                ctx.fillText('BHAVANI BATTERIES • GENUINE', textX, 237);
+
+                tex.needsUpdate = true;
+            };
+
+            draw();
+            decalRedrawFns.push(draw);
+            return tex;
+        }
+
+        // ============================================================
+        // 1. REALISTIC CAR BATTERY (Wide DIN Automotive Form Factor)
+        // ============================================================
+        const carGroup = new THREE.Group();
+        stageGroup.add(carGroup);
+
+        // Hold-down bottom flange
+        const carBaseLip = new THREE.Mesh(new THREE.BoxGeometry(2.62, 0.1, 1.62), matDarkTrim);
+        carBaseLip.position.y = -0.78;
+        carGroup.add(carBaseLip);
+
+        // Main polypropylene container
+        const carBody = new THREE.Mesh(new THREE.BoxGeometry(2.46, 1.38, 1.48), matCharcoalBody);
+        carBody.position.y = -0.06;
+        carGroup.add(carBody);
+
+        // Vertical structural ribs on front/back & sides
+        [-0.95, -0.62, 0.62, 0.95].forEach((x) => {
+            const rib = new THREE.Mesh(new THREE.BoxGeometry(0.055, 1.24, 1.52), matDarkTrim);
+            rib.position.set(x, -0.08, 0);
+            carGroup.add(rib);
+        });
+        [-0.45, 0, 0.45].forEach((z) => {
+            const sideRib = new THREE.Mesh(new THREE.BoxGeometry(2.5, 1.22, 0.055), matDarkTrim);
+            sideRib.position.set(0, -0.08, z);
+            carGroup.add(sideRib);
+        });
+
+        // Crimson-red automotive top cover lid
+        const carLid = new THREE.Mesh(new THREE.BoxGeometry(2.52, 0.2, 1.54), matCrimson);
+        carLid.position.y = 0.7;
+        carGroup.add(carLid);
+
+        // Recessed upper manifold bar + 6 coin-slot vent plugs
+        const carManifold = new THREE.Mesh(new THREE.BoxGeometry(1.72, 0.07, 0.64), matDarkTrim);
+        carManifold.position.set(0, 0.82, -0.14);
+        carGroup.add(carManifold);
+
+        for (let i = 0; i < 6; i += 1) {
+            const plug = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.095, 0.04, 20), matCrimson);
+            plug.position.set(-0.675 + i * 0.27, 0.86, -0.14);
+            carGroup.add(plug);
+
+            const slot = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.02, 0.025), matDarkTrim);
+            slot.position.set(-0.675 + i * 0.27, 0.88, -0.14);
+            carGroup.add(slot);
+        }
+
+        // Magic-eye hydrometer charge indicator
+        const magicRim = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.04, 20), matDarkTrim);
+        magicRim.position.set(0.55, 0.82, 0.36);
+        carGroup.add(magicRim);
+        const magicEye = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.05, 18), matLime);
+        magicEye.position.set(0.55, 0.83, 0.36);
+        carGroup.add(magicEye);
+
+        // Recessed side carry handle grips
+        [-1.25, 1.25].forEach((x) => {
+            const handle = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.14, 0.82), matDarkTrim);
+            handle.position.set(x, 0.56, 0);
+            carGroup.add(handle);
+        });
+
+        // Forged DIN lead terminals (+ red boot, - blue/steel boot)
+        [-0.86, 0.86].forEach((x, idx) => {
+            const isPos = idx === 1;
+            const boot = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.17, 0.19, 0.08, 24),
+                isPos ? matCrimson : matBlueCap
+            );
+            boot.position.set(x, 0.83, 0.44);
+            carGroup.add(boot);
+
+            const post = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.125, 0.22, 24), matSteel);
+            post.position.set(x, 0.94, 0.44);
+            carGroup.add(post);
+
+            const polarityBadge = new THREE.Mesh(
+                new THREE.BoxGeometry(0.14, 0.02, 0.14),
+                isPos ? matCrimson : matBlueCap
+            );
+            polarityBadge.position.set(x, 0.81, 0.64);
+            carGroup.add(polarityBadge);
+        });
+
+        // Front automotive sticker
+        const carTex = makeStickerTexture({
+            bg: '#13171a',
+            accent: '#d5f442',
+            title: 'EXIDE MLDIN50',
+            subtitle: 'HEAVY DUTY CALCIUM • 55M WARRANTY',
+            specs: '12V • 50Ah',
+            code: 'DIN50 PRO'
+        });
+        const carLabel = new THREE.Mesh(
+            new THREE.PlaneGeometry(1.76, 0.82),
+            new THREE.MeshBasicMaterial({ map: carTex })
+        );
+        carLabel.position.set(0, -0.02, 0.766);
+        carGroup.add(carLabel);
+
+        // ============================================================
+        // 2. REALISTIC 2-WHEELER BATTERY (Sealed VRLA / AGM)
+        // ============================================================
+        const bikeGroup = new THREE.Group();
+        bikeGroup.visible = false;
+        stageGroup.add(bikeGroup);
+
+        const bikeBody = new THREE.Mesh(new THREE.BoxGeometry(1.76, 1.34, 1.06), matCharcoalBody);
+        bikeBody.position.y = -0.14;
+        bikeGroup.add(bikeBody);
+
+        // Molded fine side ribs
+        [-0.64, -0.32, 0.32, 0.64].forEach((x) => {
+            const rib = new THREE.Mesh(new THREE.BoxGeometry(0.04, 1.18, 1.09), matDarkTrim);
+            rib.position.set(x, -0.15, 0);
+            bikeGroup.add(rib);
+        });
+
+        // Signature bright green/lime upper sealed VRLA cover
+        const bikeLid = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.2, 1.1), matAmaronGreen);
+        bikeLid.position.y = 0.61;
+        bikeGroup.add(bikeLid);
+
+        // Flush sealed VRLA top manifold strip
+        const bikeSealStrip = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.05, 0.44), matDarkTrim);
+        bikeSealStrip.position.set(0, 0.72, -0.08);
+        bikeGroup.add(bikeSealStrip);
+
+        // Recessed L-shaped brass nut-and-bolt bike terminals in front corners
+        [-0.68, 0.68].forEach((x, idx) => {
+            const isPos = idx === 1;
+            const pocket = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.16, 0.28), matDarkTrim);
+            pocket.position.set(x, 0.68, 0.38);
+            bikeGroup.add(pocket);
+
+            const lBracketV = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.18, 0.04), matBrass);
+            lBracketV.position.set(x, 0.77, 0.31);
+            bikeGroup.add(lBracketV);
+
+            const lBracketH = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.04, 0.18), matBrass);
+            lBracketH.position.set(x, 0.84, 0.38);
+            bikeGroup.add(lBracketH);
+
+            const hexBolt = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.07, 6), matSteel);
+            hexBolt.position.set(x, 0.87, 0.38);
+            bikeGroup.add(hexBolt);
+
+            const marker = new THREE.Mesh(
+                new THREE.BoxGeometry(0.14, 0.03, 0.08),
+                isPos ? matCrimson : matCharcoalBody
+            );
+            marker.position.set(x, 0.72, 0.54);
+            bikeGroup.add(marker);
+        });
+
+        const bikeTex = makeStickerTexture({
+            bg: '#101614',
+            accent: '#78d936',
+            title: 'AMARON PRO BIKE',
+            subtitle: 'SEALED AGM • ZERO MAINTENANCE',
+            specs: '12V • 5Ah',
+            code: 'AP-BTZ5L'
+        });
+        const bikeLabel = new THREE.Mesh(
+            new THREE.PlaneGeometry(1.48, 0.72),
+            new THREE.MeshBasicMaterial({ map: bikeTex })
+        );
+        bikeLabel.position.set(0, -0.1, 0.552);
+        bikeGroup.add(bikeLabel);
+
+        // ============================================================
+        // 3. REALISTIC HOME INVERTER + TALL TUBULAR BATTERY SETUP
+        // ============================================================
+        const inverterGroup = new THREE.Group();
+        inverterGroup.visible = false;
+        stageGroup.add(inverterGroup);
+
+        // Grounded rubberized floor tray / plinth
+        const tray = new THREE.Mesh(new THREE.BoxGeometry(3.45, 0.07, 1.72), matDarkTrim);
+        tray.position.set(-0.08, -1.24, 0);
+        inverterGroup.add(tray);
+
+        // --- A) HOME PURE SINE-WAVE INVERTER (UPS) on Left ---
+        const upsUnit = new THREE.Group();
+        upsUnit.position.set(-0.96, -0.68, 0.04);
+        inverterGroup.add(upsUnit);
+
+        // 4 rubber feet
+        [[-0.64, -0.52], [0.64, -0.52], [-0.64, 0.52], [0.64, 0.52]].forEach(([fx, fz]) => {
+            const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 0.06, 16), matDarkTrim);
+            foot.position.set(fx, -0.5, fz);
+            upsUnit.add(foot);
+        });
+
+        // Powder-coated metal UPS cabinet
+        const upsBody = new THREE.Mesh(new THREE.BoxGeometry(1.56, 0.96, 1.38), matGunmetal);
+        upsBody.position.y = 0.01;
+        upsUnit.add(upsBody);
+
+        // Sleek dark angled front control fascia
+        const upsFascia = new THREE.Mesh(new THREE.BoxGeometry(1.52, 0.9, 0.08), matDarkTrim);
+        upsFascia.position.set(0, 0.01, 0.7);
+        upsUnit.add(upsFascia);
+
+        // Accent lime/red bezel strip on top edge of UPS fascia
+        const upsTrim = new THREE.Mesh(new THREE.BoxGeometry(1.52, 0.05, 0.09), matLime);
+        upsTrim.position.set(0, 0.45, 0.7);
+        upsUnit.add(upsTrim);
+
+        // Glowing Digital Inverter Display Texture
+        const lcdCanvas = document.createElement('canvas');
+        lcdCanvas.width = 512;
+        lcdCanvas.height = 300;
+        const lctx = lcdCanvas.getContext('2d');
+        const lcdTex = new THREE.CanvasTexture(lcdCanvas);
+        lcdTex.colorSpace = THREE.SRGBColorSpace;
+
+        const drawUpsDisplay = () => {
+            lctx.fillStyle = '#0e1316';
+            lctx.fillRect(0, 0, 512, 300);
+
+            // Brand header
+            lctx.fillStyle = '#e9e8e1';
+            lctx.font = '700 26px Arial, sans-serif';
+            lctx.textAlign = 'left';
+            lctx.fillText('LUMINOUS', 28, 46);
+            lctx.fillStyle = '#d5f442';
+            lctx.font = '600 18px Arial, sans-serif';
+            lctx.textAlign = 'right';
+            lctx.fillText('PURE SINE WAVE', 484, 46);
+
+            // Backlit digital LCD screen
+            lctx.fillStyle = '#142c24';
+            lctx.fillRect(28, 72, 290, 148);
+            lctx.strokeStyle = '#d5f442';
+            lctx.lineWidth = 3;
+            lctx.strokeRect(28, 72, 290, 148);
+
+            lctx.fillStyle = '#d5f442';
+            lctx.textAlign = 'left';
+            lctx.font = '700 22px monospace';
+            lctx.fillText('MAINS ON  •  UPS', 44, 108);
+            lctx.fillStyle = '#ffffff';
+            lctx.font = '700 34px monospace';
+            lctx.fillText('230V  100%', 44, 156);
+            lctx.fillStyle = '#8ce08a';
+            lctx.font = '600 18px monospace';
+            lctx.fillText('CHARGING  14.2V', 44, 196);
+
+            // Status LED column
+            const leds = [
+                { label: 'MAINS', color: '#d5f442' },
+                { label: 'CHARGING', color: '#58e36d' },
+                { label: 'ECO MODE', color: '#3bc4ff' },
+                { label: 'BATTERY', color: '#4c575c' },
+                { label: 'OVERLOAD', color: '#4c575c' }
+            ];
+            leds.forEach((led, idx) => {
+                const y = 86 + idx * 32;
+                lctx.fillStyle = led.color;
+                lctx.beginPath();
+                lctx.arc(356, y, 7, 0, Math.PI * 2);
+                lctx.fill();
+                lctx.fillStyle = '#cfd4cf';
+                lctx.font = '600 15px Arial, sans-serif';
+                lctx.fillText(led.label, 376, y + 5);
+            });
+
+            // Power switch icon bottom
+            lctx.fillStyle = '#1d252a';
+            lctx.fillRect(28, 240, 456, 36);
+            lctx.fillStyle = '#d5f442';
+            lctx.font = '700 16px Arial, sans-serif';
+            lctx.textAlign = 'center';
+            lctx.fillText('900VA  HOME INVERTER  •  SMART OVERLOAD PROTECTION', 256, 264);
+            lcdTex.needsUpdate = true;
+        };
+        drawUpsDisplay();
+
+        const upsScreen = new THREE.Mesh(
+            new THREE.PlaneGeometry(1.38, 0.8),
+            new THREE.MeshBasicMaterial({ map: lcdTex })
+        );
+        upsScreen.position.set(0, -0.01, 0.746);
+        upsUnit.add(upsScreen);
+
+        // Side cooling louver slots
+        [-0.785, 0.785].forEach((sx) => {
+            for (let i = 0; i < 6; i += 1) {
+                const louver = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.04, 0.88), matDarkTrim);
+                louver.position.set(sx, -0.2 + i * 0.09, 0);
+                upsUnit.add(louver);
+            }
+        });
+
+        // Rear cooling fan + AC socket + DC terminal grommets
+        const fanRing = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.03, 10, 28), matDarkTrim);
+        fanRing.position.set(-0.34, 0.04, -0.695);
+        upsUnit.add(fanRing);
+
+        const fanHub = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.04, 16), matSteel);
+        fanHub.rotation.x = Math.PI / 2;
+        fanHub.position.set(-0.34, 0.04, -0.695);
+        upsUnit.add(fanHub);
+
+        const acSocket = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.24, 0.05), matDarkTrim);
+        acSocket.position.set(0.38, 0.14, -0.695);
+        upsUnit.add(acSocket);
+
+        // --- B) TALL TUBULAR BATTERY on Right ---
+        const tubularUnit = new THREE.Group();
+        tubularUnit.position.set(0.92, -0.04, 0);
+        inverterGroup.add(tubularUnit);
+
+        // Tall pearl-ivory polypropylene tower tank
+        const tubularTank = new THREE.Mesh(new THREE.BoxGeometry(1.18, 2.16, 1.32), matPearlTank);
+        tubularTank.position.y = -0.1;
+        tubularUnit.add(tubularTank);
+
+        // Tank vertical structural side ribs
+        [-0.36, 0, 0.36].forEach((z) => {
+            const sideRib = new THREE.Mesh(new THREE.BoxGeometry(1.22, 1.96, 0.05), matWhitePlastic);
+            sideRib.position.set(0, -0.1, z);
+            tubularUnit.add(sideRib);
+        });
+
+        // Translucent electrolyte acid-level window strip on side
+        const acidWindow = new THREE.Mesh(new THREE.BoxGeometry(0.04, 1.25, 0.14), matGunmetal);
+        acidWindow.position.set(0.59, -0.12, 0.42);
+        tubularUnit.add(acidWindow);
+
+        // Molded red top cover hood
+        const tubularHood = new THREE.Mesh(new THREE.BoxGeometry(1.24, 0.22, 1.38), matCrimson);
+        tubularHood.position.y = 1.06;
+        tubularUnit.add(tubularHood);
+
+        // Recessed side handles
+        [-0.62, 0.62].forEach((hx) => {
+            const handle = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.14, 0.68), matDarkTrim);
+            handle.position.set(hx, 0.85, 0);
+            tubularUnit.add(handle);
+        });
+
+        // 6 Signature Tall Tubular Water-Level Float Indicators!
+        // Placed in a 2x3 or 1x6 array along the top lid (1x6 along depth or 2x3 across top)
+        for (let row = 0; row < 2; row += 1) {
+            for (let col = 0; col < 3; col += 1) {
+                const fx = -0.3 + col * 0.3;
+                const fz = -0.16 + row * 0.34;
+
+                // White threaded collar
+                const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.095, 0.07, 20), matWhitePlastic);
+                collar.position.set(fx, 1.19, fz);
+                tubularUnit.add(collar);
+
+                // Clear cylindrical float dome
+                const dome = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.065, 0.16, 18), matClearDome);
+                dome.position.set(fx, 1.29, fz);
+                tubularUnit.add(dome);
+
+                // Red level cap & green float indicator inside
+                const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.14, 12), matLime);
+                stem.position.set(fx, 1.29, fz);
+                tubularUnit.add(stem);
+
+                const tip = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.035, 14), matCrimson);
+                tip.position.set(fx, 1.36, fz);
+                tubularUnit.add(tip);
+            }
+        }
+
+        // Tall Tubular Battery Terminals (+ Red Lug, - Black Lug) facing left/front
+        const tubPosTermPos = new THREE.Vector3(-0.36, 1.22, 0.46);
+        const tubNegTermPos = new THREE.Vector3(0.36, 1.22, -0.46);
+
+        [
+            { pos: tubPosTermPos, mat: matRedCable },
+            { pos: tubNegTermPos, mat: matBlackCable }
+        ].forEach(({ pos, mat }) => {
+            const base = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.11, 0.07, 18), mat);
+            base.position.set(pos.x, 1.19, pos.z);
+            tubularUnit.add(base);
+
+            const post = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.075, 0.14, 18), matBrass);
+            post.position.set(pos.x, 1.26, pos.z);
+            tubularUnit.add(post);
+        });
+
+        // Tall Tubular Front Product Decal (Portrait 480x560 matching 0.98x1.15 plane)
+        const tubCanvas = document.createElement('canvas');
+        tubCanvas.width = 480;
+        tubCanvas.height = 560;
+        const tctx = tubCanvas.getContext('2d');
+        const tubularTex = new THREE.CanvasTexture(tubCanvas);
+        tubularTex.colorSpace = THREE.SRGBColorSpace;
+
+        const drawTubularSticker = () => {
+            tctx.fillStyle = '#14181b';
+            tctx.fillRect(0, 0, 480, 560);
+
+            tctx.fillStyle = '#e0312b';
+            tctx.fillRect(0, 0, 480, 68);
+            tctx.fillStyle = '#ffffff';
+            tctx.font = '800 26px Arial, sans-serif';
+            tctx.textAlign = 'left';
+            tctx.fillText('LUMINOUS', 24, 44);
+            tctx.textAlign = 'right';
+            tctx.fillStyle = '#d5f442';
+            tctx.fillText('12V • 150Ah', 456, 44);
+
+            tctx.strokeStyle = '#e0312b';
+            tctx.lineWidth = 6;
+            tctx.strokeRect(10, 10, 460, 540);
 
             const hasLogo = logoImg.complete && logoImg.naturalWidth > 0;
             if (hasLogo) {
-                ctx.drawImage(logoImg, 44, 55, 180, 180);
+                tctx.drawImage(logoImg, 155, 92, 170, 170);
             }
 
-            const textX = hasLogo ? 425 : labelCanvas.width / 2;
+            tctx.textAlign = 'center';
+            tctx.fillStyle = '#ffffff';
+            tctx.font = '800 42px Arial, sans-serif';
+            tctx.fillText('RED CHARGE', 240, hasLogo ? 320 : 210);
 
-            ctx.fillStyle = '#d5f442';
-            ctx.font = `700 ${hasLogo ? 54 : 58}px Arial, sans-serif`;
-            ctx.textAlign = 'center';
-            ctx.fillText('BHAVANI', textX, 110);
+            tctx.fillStyle = '#d5f442';
+            tctx.font = '700 30px Arial, sans-serif';
+            tctx.fillText('RC 18000', 240, hasLogo ? 364 : 260);
 
-            ctx.fillStyle = '#e9e8e1';
-            ctx.font = `500 ${hasLogo ? 30 : 32}px Arial, sans-serif`;
-            ctx.fillText('BATTERIES', textX, 155);
+            tctx.fillStyle = '#e0312b';
+            tctx.fillRect(40, 396, 400, 48);
+            tctx.fillStyle = '#ffffff';
+            tctx.font = '700 22px Arial, sans-serif';
+            tctx.fillText('TALL TUBULAR • 48M WARRANTY', 240, 428);
 
-            ctx.fillStyle = '#d5f442';
-            ctx.fillRect(textX - 115, 188, 230, 42);
-            ctx.fillStyle = '#0d1312';
-            ctx.font = '700 22px Arial, sans-serif';
-            ctx.fillText(badgeText, textX, 217);
+            tctx.fillStyle = '#cfd4cf';
+            tctx.font = '600 20px Arial, sans-serif';
+            tctx.fillText('BHAVANI BATTERIES • DEEP CYCLE', 240, 496);
 
-            labelTexture.needsUpdate = true;
+            tubularTex.needsUpdate = true;
         };
-        logoImg.addEventListener('load', () => drawPlateTexture(currentBadge));
-        drawPlateTexture(currentBadge);
+        drawTubularSticker();
+        decalRedrawFns.push(drawTubularSticker);
 
-        const brandPlate = new THREE.Mesh(
-            new THREE.PlaneGeometry(1.7, 0.77),
-            new THREE.MeshBasicMaterial({ map: labelTexture })
+        const tubularLabel = new THREE.Mesh(
+            new THREE.PlaneGeometry(0.98, 1.15),
+            new THREE.MeshBasicMaterial({ map: tubularTex })
         );
-        brandPlate.position.set(0, 0.12, 0.832);
-        group.add(brandPlate);
+        tubularLabel.position.set(0, 0.04, 0.675);
+        tubularUnit.add(tubularLabel);
 
-        // Terminals (+ lime collar, - brushed steel)
-        [-0.84, 0.84].forEach((x, index) => {
-            const post = new THREE.Mesh(
-                new THREE.CylinderGeometry(0.16, 0.19, 0.24, 24),
-                index === 1 ? limeMaterial : steelMaterial
-            );
-            post.position.set(x, 1.65, 0.44);
-            group.add(post);
+        // --- C) HEAVY-GAUGE DC CABLES CONNECTING INVERTER <-> TUBULAR BATTERY ---
+        const posCableCurve = new THREE.CatmullRomCurve3([
+            new THREE.Vector3(-0.62, -0.58, -0.66),
+            new THREE.Vector3(-0.2, -0.45, -0.94),
+            new THREE.Vector3(0.08, 0.55, -0.68),
+            new THREE.Vector3(0.18, 1.32, 0.14),
+            new THREE.Vector3(0.92 + tubPosTermPos.x, -0.04 + 1.25, tubPosTermPos.z)
+        ]);
+        const posCable = new THREE.Mesh(
+            new THREE.TubeGeometry(posCableCurve, 40, 0.036, 12, false),
+            matRedCable
+        );
+        inverterGroup.add(posCable);
 
-            const collar = new THREE.Mesh(
-                new THREE.TorusGeometry(0.19, 0.032, 10, 24),
-                index === 1 ? limeMaterial : topMaterial
-            );
-            collar.rotation.x = Math.PI / 2;
-            collar.position.set(x, 1.56, 0.44);
-            group.add(collar);
+        const negCableCurve = new THREE.CatmullRomCurve3([
+            new THREE.Vector3(-0.88, -0.74, -0.66),
+            new THREE.Vector3(-0.34, -0.82, -0.98),
+            new THREE.Vector3(0.55, -0.15, -0.92),
+            new THREE.Vector3(1.12, 0.85, -0.74),
+            new THREE.Vector3(0.92 + tubNegTermPos.x, -0.04 + 1.24, tubNegTermPos.z)
+        ]);
+        const negCable = new THREE.Mesh(
+            new THREE.TubeGeometry(negCableCurve, 40, 0.036, 12, false),
+            matBlackCable
+        );
+        inverterGroup.add(negCable);
+
+        logoImg.addEventListener('load', () => {
+            decalRedrawFns.forEach((fn) => fn());
         });
+
+        const modelGroups = {
+            car: carGroup,
+            bike: bikeGroup,
+            inverter: inverterGroup
+        };
+
+        switchPresetVisual = (presetKey) => {
+            activePresetKey = presetKey;
+            Object.entries(modelGroups).forEach(([key, grp]) => {
+                grp.visible = key === presetKey;
+            });
+            stageGroup.scale.setScalar(0.9);
+            const w = Math.max(canvasHost.clientWidth, 200);
+            const h = Math.max(canvasHost.clientHeight, 200);
+            targetCameraDist = getPresetDistance(presetKey, w, h);
+        };
 
         // Subtle base pulse rings kept compact inside viewport
         const pulseGroup = new THREE.Group();
         for (let i = 0; i < 3; i += 1) {
             const ring = new THREE.Mesh(
-                new THREE.TorusGeometry(1.5 + i * 0.2, 0.01, 8, 72),
+                new THREE.TorusGeometry(1.65 + i * 0.22, 0.01, 8, 72),
                 new THREE.MeshBasicMaterial({
                     color: 0xd5f442,
                     transparent: true,
-                    opacity: 0.26 - i * 0.06
+                    opacity: 0.22 - i * 0.05
                 })
             );
             ring.rotation.x = Math.PI / 2;
-            ring.position.y = -1.45;
+            ring.position.y = -1.36;
             pulseGroup.add(ring);
         }
         root.add(pulseGroup);
 
         // Ambient particles
         const particles = new THREE.BufferGeometry();
-        const positions = new Float32Array(90 * 3);
+        const positions = new Float32Array(80 * 3);
         for (let i = 0; i < positions.length; i += 3) {
-            positions[i] = (Math.random() - 0.5) * 4.6;
+            positions[i] = (Math.random() - 0.5) * 4.8;
             positions[i + 1] = (Math.random() - 0.5) * 3.8;
             positions[i + 2] = (Math.random() - 0.5) * 3.2;
         }
         particles.setAttribute('position', new THREE.BufferAttribute(positions, 3));
         const particleField = new THREE.Points(
             particles,
-            new THREE.PointsMaterial({ color: 0xd5f442, size: 0.028, transparent: true, opacity: 0.65 })
+            new THREE.PointsMaterial({ color: 0xd5f442, size: 0.026, transparent: true, opacity: 0.6 })
         );
         scene.add(particleField);
 
-        scene.add(new THREE.HemisphereLight(0xe5f8da, 0x0d1514, 2.3));
-        const keyLight = new THREE.DirectionalLight(0xd5f442, 3.2);
-        keyLight.position.set(3.2, 5, 4.2);
+        // Studio product lighting
+        scene.add(new THREE.HemisphereLight(0xf3faee, 0x101818, 2.2));
+        const keyLight = new THREE.DirectionalLight(0xffffff, 2.4);
+        keyLight.position.set(3.5, 5.2, 4.5);
         scene.add(keyLight);
 
-        const fillLight = new THREE.DirectionalLight(0xffffff, 1.2);
-        fillLight.position.set(-3.5, 2.2, 3.2);
-        scene.add(fillLight);
+        const limeRim = new THREE.DirectionalLight(0xd5f442, 1.3);
+        limeRim.position.set(-4, 3.2, -3);
+        scene.add(limeRim);
 
-        const rimLight = new THREE.PointLight(0x8ab5a0, 5, 10);
-        rimLight.position.set(-3.8, 1.4, -2.5);
-        scene.add(rimLight);
+        const frontFill = new THREE.DirectionalLight(0xffffff, 1.1);
+        frontFill.position.set(0, 1.5, 5);
+        scene.add(frontFill);
 
         const controls = new OrbitControls(camera, renderer.domElement);
         controls.enableDamping = true;
@@ -248,7 +742,7 @@ function createBatteryScene() {
         controls.minPolarAngle = Math.PI * 0.34;
         controls.maxPolarAngle = Math.PI * 0.6;
         controls.autoRotate = true;
-        controls.autoRotateSpeed = 0.75;
+        controls.autoRotateSpeed = 0.72;
         renderer.domElement.style.touchAction = 'pan-y';
 
         spinToggle?.addEventListener('click', () => {
@@ -260,7 +754,9 @@ function createBatteryScene() {
         const handleResize = () => {
             const w = Math.max(canvasHost.clientWidth, 200);
             const h = Math.max(canvasHost.clientHeight, 200);
-            updateCameraDistance(w, h);
+            camera.aspect = w / Math.max(h, 1);
+            camera.updateProjectionMatrix();
+            targetCameraDist = getPresetDistance(activePresetKey, w, h);
             renderer.setSize(w, h);
         };
 
@@ -270,9 +766,19 @@ function createBatteryScene() {
             window.addEventListener('resize', handleResize);
         }
 
+        const unitScale = new THREE.Vector3(1, 1, 1);
+        const orbitDir = new THREE.Vector3();
+
         const animate = (time) => {
             const seconds = time * 0.001;
-            group.scale.lerp(targetScale, 0.1);
+            stageGroup.scale.lerp(unitScale, 0.12);
+
+            if (Math.abs(currentCameraDist - targetCameraDist) > 0.01) {
+                currentCameraDist += (targetCameraDist - currentCameraDist) * 0.1;
+                orbitDir.copy(camera.position).sub(controls.target).normalize();
+                camera.position.copy(controls.target).addScaledVector(orbitDir, currentCameraDist);
+            }
+
             pulseGroup.rotation.z = seconds * 0.18;
             pulseGroup.children.forEach((ring, index) => {
                 ring.scale.setScalar(1 + Math.sin(seconds * 1.6 + index) * 0.03);
@@ -291,6 +797,31 @@ function createBatteryScene() {
 
 createBatteryScene();
 
+// Interactive Hotspots
+const hotspots = document.querySelectorAll('.hotspot');
+const popover = document.querySelector('#hotspot-popover');
+const popoverTitle = document.querySelector('#hotspot-title');
+const popoverDesc = document.querySelector('#hotspot-desc');
+
+function closeHotspots() {
+    hotspots.forEach((h) => h.setAttribute('aria-expanded', 'false'));
+    if (popover) popover.hidden = true;
+}
+
+function syncHotspotsForPreset(presetKey) {
+    const preset = stagePresets[presetKey];
+    if (!preset) return;
+    closeHotspots();
+
+    [hotspotOne, hotspotTwo].forEach((btn, index) => {
+        const info = preset.hotspots[index];
+        if (!btn || !info) return;
+        const label = btn.querySelector('strong');
+        if (label) label.textContent = info.title;
+        btn.dataset.detail = info.detail;
+    });
+}
+
 // 3D Stage Preset Switcher
 presetButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -303,21 +834,13 @@ presetButtons.forEach((btn) => {
 
         if (stageVoltage) stageVoltage.textContent = preset.voltage;
         if (stageModel) stageModel.textContent = preset.model;
-        targetScale.set(...preset.scale);
-        drawPlateTexture?.(preset.badge);
+
+        switchPresetVisual?.(key);
+        syncHotspotsForPreset(key);
     });
 });
 
-// Interactive Hotspots
-const hotspots = document.querySelectorAll('.hotspot');
-const popover = document.querySelector('#hotspot-popover');
-const popoverTitle = document.querySelector('#hotspot-title');
-const popoverDesc = document.querySelector('#hotspot-desc');
-
-function closeHotspots() {
-    hotspots.forEach((h) => h.setAttribute('aria-expanded', 'false'));
-    if (popover) popover.hidden = true;
-}
+syncHotspotsForPreset('car');
 
 hotspots.forEach((hotspot) => {
     hotspot.addEventListener('click', (event) => {
