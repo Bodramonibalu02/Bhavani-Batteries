@@ -973,6 +973,42 @@ const searchDropdown = document.querySelector('#search-results');
 const matchedHint = document.querySelector('#matched-hint');
 const quickPicksHost = document.querySelector('#quick-picks');
 const fitmentCompareEl = document.querySelector('#fitment-compare');
+const recImgEl = document.querySelector('#recommendation-img');
+const recImgCodeEl = document.querySelector('#rec-img-code');
+const recImgTypeEl = document.querySelector('#rec-img-type');
+
+const categoryVisuals = {
+    Car: {
+        src: 'assets/battery-car.jpg',
+        label: 'Automotive 12V Battery',
+        alt: '12V automotive DIN car battery'
+    },
+    '2-wheeler': {
+        src: 'assets/battery-bike.jpg',
+        label: 'Sealed VRLA / AGM 2W',
+        alt: '12V sealed VRLA two-wheeler battery'
+    },
+    Commercial: {
+        src: 'assets/battery-commercial.jpg',
+        label: 'Heavy Commercial / Tractor',
+        alt: 'Heavy-duty 12V commercial truck and tractor battery'
+    },
+    'Home inverter': {
+        src: 'assets/battery-inverter.jpg',
+        label: 'Inverter + Tall Tubular',
+        alt: 'Pure sine-wave home inverter connected to tall tubular battery'
+    }
+};
+
+function updateRecommendationVisual({ category, codeText, subject }) {
+    const visual = categoryVisuals[category] || categoryVisuals.Car;
+    if (recImgEl) {
+        recImgEl.src = visual.src;
+        recImgEl.alt = subject ? `${subject} — ${visual.alt}` : visual.alt;
+    }
+    if (recImgCodeEl) recImgCodeEl.textContent = codeText;
+    if (recImgTypeEl) recImgTypeEl.textContent = visual.label;
+}
 
 let selectedVehicle = null;
 
@@ -1048,21 +1084,25 @@ function renderQuickPicks(category) {
     });
 }
 
+function normalizeSearchText(str) {
+    return str.trim().toLowerCase().replace(/[–—]/g, '-');
+}
+
 function findCatalogMatches(rawQuery) {
-    const q = rawQuery.trim().toLowerCase();
+    const q = normalizeSearchText(rawQuery);
     if (!q) return [];
     const tokens = q.split(/\s+/);
     const activeCat = getActiveCategory();
 
     const scored = [];
     vehicleCatalog.forEach((item) => {
-        const haystack = `${item.name} ${item.make} ${item.category} ${item.aliases.join(' ')}`.toLowerCase();
+        const haystack = normalizeSearchText(`${item.name} ${item.make} ${item.category} ${item.aliases.join(' ')}`);
         if (!tokens.every((token) => haystack.includes(token))) return;
 
         let score = 0;
-        const nameLow = item.name.toLowerCase();
-        if (nameLow === q || item.aliases.some((a) => a === q)) score += 100;
-        if (nameLow.startsWith(q) || item.aliases.some((a) => a.startsWith(q))) score += 40;
+        const nameLow = normalizeSearchText(item.name);
+        if (nameLow === q || item.aliases.some((a) => normalizeSearchText(a) === q)) score += 100;
+        if (nameLow.startsWith(q) || item.aliases.some((a) => normalizeSearchText(a).startsWith(q))) score += 40;
         if (item.category === activeCat) score += 10;
         scored.push({ item, score });
     });
@@ -1266,7 +1306,16 @@ finderForm?.addEventListener('submit', (event) => {
                 specsEl.appendChild(badge);
             });
         }
+        const visualCodeText = variant.specCode.includes(variant.ah)
+            ? variant.specCode
+            : `${variant.specCode} • ${variant.ah}`;
+
         renderCompareCards(compareList);
+        updateRecommendationVisual({
+            category: selectedVehicle.category,
+            codeText: visualCodeText,
+            subject: selectedVehicle.name
+        });
         if (copyEl) copyEl.textContent = variant.note;
 
         if (waLinkEl) {
@@ -1310,6 +1359,11 @@ finderForm?.addEventListener('submit', (event) => {
             { label: 'Exide Option', value: category.Exide.model },
             { label: 'Amaron Option', value: category.Amaron.model }
         ]);
+        updateRecommendationVisual({
+            category: vehicle,
+            codeText: specs[0] || vehicle,
+            subject: rawQuery || vehicle
+        });
         if (copyEl) copyEl.textContent = copy;
 
         if (waLinkEl) {

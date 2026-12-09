@@ -1278,6 +1278,48 @@ select:focus {
     color: var(--ink);
 }
 
+.rec-visual-card {
+    border-radius: 14px;
+    overflow: hidden;
+    background: #1a1e21;
+    border: 1px solid rgba(17, 22, 25, 0.16);
+    margin-bottom: 16px;
+}
+
+.rec-visual-card img {
+    display: block;
+    width: 100%;
+    height: 205px;
+    object-fit: contain;
+    object-position: center;
+}
+
+.rec-visual-overlay {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px 12px;
+    background: #111619;
+    border-top: 1px solid rgba(233, 232, 225, 0.1);
+}
+
+.rec-img-code,
+.rec-img-type {
+    font-family: var(--mono);
+    font-size: 10px;
+    line-height: 1.2;
+}
+
+.rec-img-code {
+    color: var(--lime);
+}
+
+.rec-img-type {
+    color: var(--muted);
+}
+
 .recommendation h3 {
     font-size: clamp(26px, 3vw, 34px);
     margin: 0 0 12px;
@@ -2099,6 +2141,10 @@ select:focus {
 
     .fitment-compare {
         grid-template-columns: 1fr;
+    }
+
+    .rec-visual-card img {
+        height: 185px;
     }
 
     .stage-viewport {
