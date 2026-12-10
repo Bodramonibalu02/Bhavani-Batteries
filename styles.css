@@ -1677,6 +1677,30 @@ select:focus {
     gap: 10px;
 }
 
+.service-areas {
+    margin-top: 22px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+    max-width: 440px;
+}
+
+.service-areas span {
+    display: block;
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--lime);
+    margin-bottom: 6px;
+}
+
+.service-areas p {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.55;
+    color: var(--muted);
+}
+
 .map-card {
     grid-column: 2;
     min-height: 380px;
