@@ -129,6 +129,7 @@
             <a href="#find">Find a battery</a>
             <a href="#brands">Brands</a>
             <a href="#services">Services</a>
+            <a href="#tools">Power tools</a>
             <a href="#contact">Visit us</a>
         </nav>
 
@@ -153,7 +154,8 @@
                 <a href="#find"><span>01</span> Find a battery <i>↗</i></a>
                 <a href="#brands"><span>02</span> Trusted brands <i>↗</i></a>
                 <a href="#services"><span>03</span> Our services <i>↗</i></a>
-                <a href="#contact"><span>04</span> Visit & hours <i>↗</i></a>
+                <a href="#tools"><span>04</span> Backup &amp; health tools <i>↗</i></a>
+                <a href="#contact"><span>05</span> Visit &amp; FAQ <i>↗</i></a>
             </nav>
             <div class="mobile-drawer-cta">
                 <a class="button button-primary" href="tel:+917095240140">Call +91 70952 40140 <span>↗</span></a>
@@ -388,6 +390,14 @@
                         <span>Free Fitment</span>
                     </div>
                     <div class="fitment-compare" id="fitment-compare" hidden></div>
+                    <label class="exchange-toggle">
+                        <input type="checkbox" id="exchange-toggle" checked />
+                        <span class="exchange-check" aria-hidden="true">✓</span>
+                        <div>
+                            <strong>Include old battery exchange discount</strong>
+                            <small id="exchange-note">Estimated ₹450–₹1,100 instant scrap value deducted on fitment.</small>
+                        </div>
+                    </label>
                     <p id="recommendation-copy">A dependable 12V choice for everyday city driving, with free fitment
                         and old battery exchange value included.</p>
                     <div class="recommendation-actions">
@@ -396,7 +406,10 @@
                             target="_blank" rel="noreferrer">Book on WhatsApp <span>↗</span></a>
                         <a class="button button-dark-outline" href="tel:+917095240140">Call for live price</a>
                     </div>
-                    <button type="button" class="reset-link" id="reset-finder">← Change selections</button>
+                    <div class="rec-footer-actions">
+                        <button type="button" class="reset-link" id="reset-finder">← Change selections</button>
+                        <button type="button" class="copy-link" id="copy-match">Copy details</button>
+                    </div>
                 </div>
             </div>
         </section>
@@ -516,11 +529,167 @@
                     <span class="service-arrow" aria-hidden="true">↗</span>
                 </article>
             </div>
+            <div class="process-strip">
+                <div class="process-step">
+                    <span>01</span>
+                    <div>
+                        <strong>Search or message us</strong>
+                        <p>Find your exact battery model online or send a photo on WhatsApp.</p>
+                    </div>
+                </div>
+                <div class="process-step">
+                    <span>02</span>
+                    <div>
+                        <strong>30–45 min local dispatch</strong>
+                        <p>Fast doorstep arrival across Nadergul, Turkayamjal, Adibatla &amp; LB Nagar.</p>
+                    </div>
+                </div>
+                <div class="process-step">
+                    <span>03</span>
+                    <div>
+                        <strong>Tested, fitted &amp; registered</strong>
+                        <p>Free alternator voltage check, old battery buyback &amp; official warranty card.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="tools section-grid" id="tools">
+            <div class="tools-header">
+                <div>
+                    <p class="eyebrow"><span>05</span> Interactive Power Toolkit</p>
+                    <h2>Calculate backup.<br /><em>Diagnose faults.</em></h2>
+                </div>
+                <p>Estimate exact inverter runtime for your home appliances or check common battery symptoms before replacing.</p>
+            </div>
+
+            <div class="tools-grid">
+                <div class="tool-card reveal">
+                    <div class="tool-card-top">
+                        <span class="tool-badge">Home UPS Planner</span>
+                        <h3>Inverter &amp; Backup Calculator</h3>
+                        <p>Adjust what you want to run during a power cut to size the right inverter VA and battery Ah.</p>
+                    </div>
+
+                    <div class="appliance-list" id="appliance-list">
+                        <div class="appliance-row" data-watts="70" data-name="Ceiling Fans">
+                            <div><strong>Ceiling Fans</strong><small>~70W each</small></div>
+                            <div class="stepper">
+                                <button type="button" class="step-btn" data-dir="-1" aria-label="Decrease Ceiling Fans">−</button>
+                                <span class="step-val" data-count="3">3</span>
+                                <button type="button" class="step-btn" data-dir="1" aria-label="Increase Ceiling Fans">+</button>
+                            </div>
+                        </div>
+                        <div class="appliance-row" data-watts="12" data-name="LED Lights">
+                            <div><strong>LED Lights</strong><small>~12W each</small></div>
+                            <div class="stepper">
+                                <button type="button" class="step-btn" data-dir="-1" aria-label="Decrease LED Lights">−</button>
+                                <span class="step-val" data-count="4">4</span>
+                                <button type="button" class="step-btn" data-dir="1" aria-label="Increase LED Lights">+</button>
+                            </div>
+                        </div>
+                        <div class="appliance-row" data-watts="90" data-name="LED TV / PC">
+                            <div><strong>LED TV / PC</strong><small>~90W each</small></div>
+                            <div class="stepper">
+                                <button type="button" class="step-btn" data-dir="-1" aria-label="Decrease LED TV">−</button>
+                                <span class="step-val" data-count="1">1</span>
+                                <button type="button" class="step-btn" data-dir="1" aria-label="Increase LED TV">+</button>
+                            </div>
+                        </div>
+                        <div class="appliance-row" data-watts="15" data-name="Wi-Fi Router">
+                            <div><strong>Wi-Fi Router</strong><small>~15W each</small></div>
+                            <div class="stepper">
+                                <button type="button" class="step-btn" data-dir="-1" aria-label="Decrease Wi-Fi Router">−</button>
+                                <span class="step-val" data-count="1">1</span>
+                                <button type="button" class="step-btn" data-dir="1" aria-label="Increase Wi-Fi Router">+</button>
+                            </div>
+                        </div>
+                        <div class="appliance-row" data-watts="180" data-name="Refrigerator">
+                            <div><strong>Refrigerator</strong><small>~180W running</small></div>
+                            <div class="stepper">
+                                <button type="button" class="step-btn" data-dir="-1" aria-label="Decrease Refrigerator">−</button>
+                                <span class="step-val" data-count="0">0</span>
+                                <button type="button" class="step-btn" data-dir="1" aria-label="Increase Refrigerator">+</button>
+                            </div>
+                        </div>
+                        <div class="appliance-row" data-watts="200" data-name="Air Cooler">
+                            <div><strong>Air Cooler</strong><small>~200W each</small></div>
+                            <div class="stepper">
+                                <button type="button" class="step-btn" data-dir="-1" aria-label="Decrease Air Cooler">−</button>
+                                <span class="step-val" data-count="0">0</span>
+                                <button type="button" class="step-btn" data-dir="1" aria-label="Increase Air Cooler">+</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="calc-summary">
+                        <div class="calc-stat">
+                            <span>Running Load</span>
+                            <strong id="calc-watts">363 W</strong>
+                        </div>
+                        <div class="calc-stat">
+                            <span>Recommended UPS</span>
+                            <strong id="calc-va">900VA – 1100VA (12V)</strong>
+                        </div>
+                    </div>
+
+                    <div class="runtime-grid" id="runtime-grid">
+                        <div class="runtime-card" data-ah="120"><span>120Ah</span><strong>~2.7 hrs</strong></div>
+                        <div class="runtime-card recommended" data-ah="150"><span>150Ah ★</span><strong>~3.4 hrs</strong></div>
+                        <div class="runtime-card" data-ah="180"><span>180Ah</span><strong>~4.1 hrs</strong></div>
+                        <div class="runtime-card" data-ah="200"><span>200Ah</span><strong>~4.5 hrs</strong></div>
+                    </div>
+                    <p class="calc-footnote">Estimated backup at 80% depth of discharge &amp; 85% inverter efficiency. Appliances like fridges cycle on/off.</p>
+
+                    <div class="tool-actions">
+                        <a class="button button-primary" id="calc-wa-link"
+                            href="https://wa.me/917981392848?text=Hi%20Bhavani%20Batteries,%20I%20need%20an%20inverter%20setup%20for%20363W."
+                            target="_blank" rel="noreferrer">Send load to WhatsApp <span>↗</span></a>
+                        <button type="button" class="button button-ghost" id="calc-to-finder">Match in Finder</button>
+                    </div>
+                </div>
+
+                <div class="tool-card reveal-delay">
+                    <div class="tool-card-top">
+                        <span class="tool-badge">2-Min Triage</span>
+                        <h3>Battery Symptom Checker</h3>
+                        <p>Not sure if your battery is dead or if it’s the alternator? Tap what your vehicle or inverter is doing.</p>
+                    </div>
+
+                    <div class="symptom-grid" role="tablist" aria-label="Battery symptoms">
+                        <button type="button" class="symptom-btn active" data-symptom="crank">
+                            <span>01</span> Slow crank or clicking noise
+                        </button>
+                        <button type="button" class="symptom-btn" data-symptom="dead">
+                            <span>02</span> Dim dashboard / won’t power on
+                        </button>
+                        <button type="button" class="symptom-btn" data-symptom="alternator">
+                            <span>03</span> Red battery warning while driving
+                        </button>
+                        <button type="button" class="symptom-btn" data-symptom="inverter">
+                            <span>04</span> Inverter beeping / backup drops fast
+                        </button>
+                    </div>
+
+                    <div class="symptom-output" id="symptom-output">
+                        <div class="symptom-status" id="symptom-status">Likely Weak / Aging Battery</div>
+                        <h4 id="symptom-title">Low cranking amps (CCA) or discharged cells</h4>
+                        <p id="symptom-copy">If your starter clicks rapidly or cranks slowly—especially in the morning—the battery voltage is likely below 12.1V or cells are sulfated after 3–4 years.</p>
+                        <ul class="symptom-steps" id="symptom-steps">
+                            <li>Check if terminals have white/green corrosion buildup.</li>
+                            <li>Book a free digital load &amp; voltage test before buying new.</li>
+                        </ul>
+                        <a class="button button-primary" id="symptom-wa-link"
+                            href="https://wa.me/917981392848?text=Hi%20Bhavani%20Batteries,%20my%20vehicle%20has%20a%20slow%20crank%20or%20clicking%20noise.%20Can%20you%20help?"
+                            target="_blank" rel="noreferrer">Book free doorstep check <span>↗</span></a>
+                    </div>
+                </div>
+            </div>
         </section>
 
         <section class="contact section-grid" id="contact">
             <div class="contact-copy reveal">
-                <p class="eyebrow"><span>05</span> Come say hello</p>
+                <p class="eyebrow"><span>06</span> Come say hello</p>
                 <h2>Your next start<br />is <em>closer</em> than you think.</h2>
                 <p>Drop by for honest battery testing, or let us bring the right replacement directly to your doorstep.</p>
                 <div class="contact-actions">
@@ -552,9 +721,42 @@
                 <div class="map-label">
                     <strong>Bhavani Batteries</strong>
                     <span>Nadergul Bus Stop, Kurmalguda Road<br />Hyderabad, Telangana 501510</span>
-                    <a href="https://maps.google.com/?q=Nadergul+Bus+Stop+Kurmalguda+Road+Hyderabad" target="_blank"
-                        rel="noreferrer">Get directions on Maps ↗</a>
+                    <div class="map-label-actions">
+                        <a href="https://maps.google.com/?q=Nadergul+Bus+Stop+Kurmalguda+Road+Hyderabad" target="_blank"
+                            rel="noreferrer">Get directions on Maps ↗</a>
+                        <button type="button" class="copy-addr-btn" id="copy-address">Copy address</button>
+                    </div>
                 </div>
+            </div>
+        </section>
+
+        <section class="faq section-grid" id="faq">
+            <div class="section-intro reveal">
+                <p class="eyebrow"><span>07</span> Common questions</p>
+                <h2>Straight<br /><em>answers.</em></h2>
+                <p>Everything drivers and homeowners around Nadergul ask before booking a battery replacement.</p>
+            </div>
+            <div class="faq-list reveal-delay">
+                <details class="faq-item" open>
+                    <summary>Is doorstep delivery and battery fitting free around Nadergul?</summary>
+                    <p>Yes. Doorstep fitting and terminal cleaning are included free of charge across Nadergul, Kurmalguda Road, Turkayamjal, Adibatla, Badangpet, Balapur, BN Reddy Nagar, and nearby South Hyderabad areas.</p>
+                </details>
+                <details class="faq-item">
+                    <summary>How much discount do I get by exchanging my old battery?</summary>
+                    <p>You get instant on-the-spot scrap buyback deducted directly from your bill—typically ₹150–₹300 for 2-wheelers, ₹450–₹1,100 for car batteries, and ₹1,800–₹3,500+ for 150Ah–200Ah tubular inverter batteries depending on capacity.</p>
+                </details>
+                <details class="faq-item">
+                    <summary>How do I claim manufacturer warranty later?</summary>
+                    <p>Every battery comes with fresh manufacturing dates, an official invoice, and serial-number warranty registration (48–60 months on most Exide, Amaron, and Luminous models). We also assist directly with showroom warranty testing.</p>
+                </details>
+                <details class="faq-item">
+                    <summary>Can I put a regular battery in a Start-Stop / Smart Hybrid car?</summary>
+                    <p>No—cars with Idle Start-Stop (ISS) such as newer Swift, Baleno, Brezza, Nexon, or XUV700 require an EFB or AGM battery (such as M42, N55, or LN-series EFB) so frequent restarts don’t prematurely drain the cells.</p>
+                </details>
+                <details class="faq-item">
+                    <summary>What if my car won’t start and it’s the alternator instead of the battery?</summary>
+                    <p>Our technician checks both battery resting/cranking voltage and alternator charging voltage (`13.8V–14.4V`) with a digital tester before fitting a replacement, so you never pay for a battery you don’t need.</p>
+                </details>
             </div>
         </section>
     </main>

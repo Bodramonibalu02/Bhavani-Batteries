@@ -976,6 +976,56 @@ const fitmentCompareEl = document.querySelector('#fitment-compare');
 const recImgEl = document.querySelector('#recommendation-img');
 const recImgCodeEl = document.querySelector('#rec-img-code');
 const recImgTypeEl = document.querySelector('#rec-img-type');
+const exchangeToggleEl = document.querySelector('#exchange-toggle');
+const exchangeNoteEl = document.querySelector('#exchange-note');
+const copyMatchBtn = document.querySelector('#copy-match');
+
+const exchangeEstimates = {
+    Car: 'Estimated ₹450–₹1,100 instant scrap value deducted on fitment.',
+    '2-wheeler': 'Estimated ₹150–₹300 instant scrap value deducted on fitment.',
+    Commercial: 'Estimated ₹900–₹2,200 instant scrap value deducted on fitment.',
+    'Home inverter': 'Estimated ₹1,800–₹3,500 instant scrap value for old tubular batteries.'
+};
+
+let lastRecommendation = {
+    category: 'Car',
+    baseWaMessage: 'Hi Bhavani Batteries, please help me with my battery recommendation.',
+    summaryText: 'Bhavani Batteries recommendation'
+};
+
+function syncExchangeState() {
+    const waLinkEl = document.querySelector('#recommendation-link');
+    const withExchange = Boolean(exchangeToggleEl?.checked);
+    if (exchangeNoteEl) {
+        exchangeNoteEl.textContent = withExchange
+            ? (exchangeEstimates[lastRecommendation.category] || exchangeEstimates.Car)
+            : 'Fresh battery price quote without old battery exchange.';
+    }
+    if (waLinkEl) {
+        const suffix = withExchange ? ' With old battery exchange.' : ' Without old battery exchange.';
+        waLinkEl.href = `https://wa.me/917981392848?text=${encodeURIComponent(lastRecommendation.baseWaMessage + suffix)}`;
+    }
+}
+
+exchangeToggleEl?.addEventListener('change', syncExchangeState);
+
+async function copyTextWithFeedback(buttonEl, text, defaultLabel) {
+    if (!buttonEl || !text) return;
+    try {
+        await navigator.clipboard.writeText(text);
+        buttonEl.textContent = '✓ Copied';
+    } catch {
+        buttonEl.textContent = 'Copy unavailable';
+    }
+    setTimeout(() => {
+        buttonEl.textContent = defaultLabel;
+    }, 1800);
+}
+
+copyMatchBtn?.addEventListener('click', () => {
+    const exchangeSuffix = exchangeToggleEl?.checked ? 'With old battery exchange' : 'New purchase only';
+    copyTextWithFeedback(copyMatchBtn, `${lastRecommendation.summaryText} (${exchangeSuffix})`, 'Copy details');
+});
 
 const categoryVisuals = {
     Car: {
@@ -1318,10 +1368,12 @@ finderForm?.addEventListener('submit', (event) => {
         });
         if (copyEl) copyEl.textContent = variant.note;
 
-        if (waLinkEl) {
-            const message = `Hi Bhavani Batteries, I need a battery for ${selectedVehicle.name} (${variant.label}). Recommended spec: ${variant.specCode} (${variant.ah}), Brand: ${brand} (${primaryModel}).`;
-            waLinkEl.href = `https://wa.me/917981392848?text=${encodeURIComponent(message)}`;
-        }
+        lastRecommendation = {
+            category: selectedVehicle.category,
+            baseWaMessage: `Hi Bhavani Batteries, I need a battery for ${selectedVehicle.name} (${variant.label}). Recommended spec: ${variant.specCode} (${variant.ah}), Brand: ${brand} (${primaryModel}).`,
+            summaryText: `${selectedVehicle.name} (${variant.label}) — ${primaryModel} | Exide: ${variant.exide} | Amaron: ${variant.amaron}${variant.luminous ? ` | Luminous: ${variant.luminous}` : ''}`
+        };
+        syncExchangeState();
     } else {
         const vehicle = getActiveCategory();
         const usage = usageSelect?.value || '';
@@ -1366,11 +1418,13 @@ finderForm?.addEventListener('submit', (event) => {
         });
         if (copyEl) copyEl.textContent = copy;
 
-        if (waLinkEl) {
-            const labelText = rawQuery ? `${rawQuery} (${vehicle} - ${usage})` : `${vehicle} - ${usage}`;
-            const message = `Hi Bhavani Batteries, I need a quote for ${entry.model} for ${labelText}, Brand preference: ${brand}.`;
-            waLinkEl.href = `https://wa.me/917981392848?text=${encodeURIComponent(message)}`;
-        }
+        const labelText = rawQuery ? `${rawQuery} (${vehicle} - ${usage})` : `${vehicle} - ${usage}`;
+        lastRecommendation = {
+            category: vehicle,
+            baseWaMessage: `Hi Bhavani Batteries, I need a quote for ${entry.model} for ${labelText}, Brand preference: ${brand}.`,
+            summaryText: `${labelText} — ${entry.model} (${specs[0] || vehicle})`
+        };
+        syncExchangeState();
     }
 
     if (recommendationEl) recommendationEl.hidden = false;
@@ -1461,6 +1515,219 @@ function updateShowroomStatus() {
 }
 
 updateShowroomStatus();
+
+// Home Inverter & Backup Calculator
+const applianceRows = document.querySelectorAll('#appliance-list .appliance-row');
+const calcWattsEl = document.querySelector('#calc-watts');
+const calcVaEl = document.querySelector('#calc-va');
+const runtimeCards = document.querySelectorAll('#runtime-grid .runtime-card');
+const calcWaLink = document.querySelector('#calc-wa-link');
+const calcToFinderBtn = document.querySelector('#calc-to-finder');
+let currentInverterPresetId = 'inverter-2-3-bhk';
+
+function updateInverterCalculator() {
+    let totalWatts = 0;
+    const summaryParts = [];
+
+    applianceRows.forEach((row) => {
+        const watts = Number(row.dataset.watts || 0);
+        const valEl = row.querySelector('.step-val');
+        const count = Number(valEl?.dataset.count || 0);
+        if (count > 0) {
+            totalWatts += watts * count;
+            summaryParts.push(`${count}× ${row.dataset.name}`);
+        }
+    });
+
+    const isDual24V = totalWatts > 1050;
+    let recVa = '700VA – 900VA (12V)';
+    let recAh = 120;
+    currentInverterPresetId = 'inverter-1-2-bhk';
+
+    if (totalWatts > 280 && totalWatts <= 450) {
+        recAh = 150;
+        currentInverterPresetId = 'inverter-1-2-bhk';
+    } else if (totalWatts > 450 && totalWatts <= 750) {
+        recVa = '900VA – 1100VA (12V)';
+        recAh = 150;
+        currentInverterPresetId = 'inverter-2-3-bhk';
+    } else if (totalWatts > 750 && totalWatts <= 1050) {
+        recVa = '1100VA – 1400VA (12V)';
+        recAh = 180;
+        currentInverterPresetId = 'inverter-large-home';
+    } else if (totalWatts > 1050) {
+        recVa = '1500VA – 2000VA (24V Dual)';
+        recAh = 200;
+        currentInverterPresetId = 'inverter-shop-office';
+    }
+
+    if (calcWattsEl) calcWattsEl.textContent = `${totalWatts} W`;
+    if (calcVaEl) calcVaEl.textContent = recVa;
+
+    const systemVoltage = isDual24V ? 24 : 12;
+    runtimeCards.forEach((card) => {
+        const ah = Number(card.dataset.ah || 150);
+        const spanEl = card.querySelector('span');
+        const strongEl = card.querySelector('strong');
+        const isBest = ah === recAh;
+        card.classList.toggle('recommended', isBest);
+
+        if (spanEl) {
+            const prefix = isDual24V ? `2×${ah}Ah` : `${ah}Ah`;
+            spanEl.textContent = isBest ? `${prefix} ★` : prefix;
+        }
+        if (strongEl) {
+            if (totalWatts === 0) {
+                strongEl.textContent = 'Standby';
+            } else {
+                const usableWh = systemVoltage * ah * 0.8 * 0.85;
+                const hours = Math.min(usableWh / totalWatts, 24);
+                strongEl.textContent = `~${hours.toFixed(1)} hrs`;
+            }
+        }
+    });
+
+    if (calcWaLink) {
+        const loadDesc = summaryParts.length > 0 ? summaryParts.join(', ') : 'Basic home backup';
+        const msg = `Hi Bhavani Batteries, I need an inverter quote for ~${totalWatts}W load (${loadDesc}). Suggested: ${recVa} with ${isDual24V ? `2×${recAh}Ah` : `${recAh}Ah`} tall tubular battery.`;
+        calcWaLink.href = `https://wa.me/917981392848?text=${encodeURIComponent(msg)}`;
+    }
+}
+
+applianceRows.forEach((row) => {
+    const valEl = row.querySelector('.step-val');
+    row.querySelectorAll('.step-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            if (!valEl) return;
+            const current = Number(valEl.dataset.count || 0);
+            const delta = Number(btn.dataset.dir || 0);
+            const next = Math.max(0, Math.min(12, current + delta));
+            valEl.dataset.count = String(next);
+            valEl.textContent = String(next);
+            updateInverterCalculator();
+        });
+    });
+});
+
+updateInverterCalculator();
+
+calcToFinderBtn?.addEventListener('click', () => {
+    const targetEntry = vehicleCatalog.find((v) => v.id === currentInverterPresetId);
+    if (targetEntry) {
+        selectCatalogVehicle(targetEntry);
+        resetFinder();
+    }
+    document.querySelector('#find')?.scrollIntoView({ behavior: 'smooth' });
+});
+
+// Battery Symptom Checker
+const symptomDiagnostics = {
+    crank: {
+        status: 'Likely Weak / Aging Battery',
+        title: 'Low cranking amps (CCA) or discharged cells',
+        copy: 'If your starter clicks rapidly or cranks slowly—especially in the morning—the battery voltage is likely below 12.1V or cells are sulfated after 3–4 years.',
+        steps: [
+            'Check if terminals have white/green corrosion buildup.',
+            'Book a free digital load & voltage test before buying new.'
+        ],
+        wa: 'Hi Bhavani Batteries, my vehicle has a slow crank or clicking noise. Can you check the battery?'
+    },
+    dead: {
+        status: 'Deep Discharge / Terminal Fault',
+        title: 'Parasitic drain, lights left on, or loose clamp',
+        copy: 'When dashboard lights barely glow or nothing powers on, the battery may be deeply discharged below 11.5V or a terminal clamp has lost contact.',
+        steps: [
+            'Avoid repeated cranking attempts so starter motor doesn’t overheat.',
+            'Our technician can jump-start or test resting voltage at your doorstep.'
+        ],
+        wa: 'Hi Bhavani Batteries, my vehicle dashboard is dim / won’t power on. Need urgent doorstep help.'
+    },
+    alternator: {
+        status: 'Check Alternator Before Buying!',
+        title: 'Charging system fault (not always a bad battery)',
+        copy: 'If the red battery warning light turns on while driving, your alternator or drive belt may not be charging at 13.8V–14.4V. Replacing the battery alone won’t fix this.',
+        steps: [
+            'Turn off heavy loads (AC, rear defogger) and drive straight to our showroom.',
+            'We test charging voltage for free in 2 minutes so you don’t overspend.'
+        ],
+        wa: 'Hi Bhavani Batteries, my red battery warning light came on while driving. Can I get a free charging check?'
+    },
+    inverter: {
+        status: 'Backup & Water Level Check',
+        title: 'Low distilled water or aging tubular plates',
+        copy: 'If your home inverter beeps early or drops from 4 hours to under 30 minutes, check the 6 float caps first—or your tubular plates may be nearing end of life.',
+        steps: [
+            'Top up only with distilled water (never tap or RO water) if floats are low.',
+            'Book a home inverter battery load test and old-battery exchange quote.'
+        ],
+        wa: 'Hi Bhavani Batteries, my home inverter is beeping and giving very short backup. Can you inspect it?'
+    }
+};
+
+const symptomButtons = document.querySelectorAll('.symptom-btn');
+const symptomStatusEl = document.querySelector('#symptom-status');
+const symptomTitleEl = document.querySelector('#symptom-title');
+const symptomCopyEl = document.querySelector('#symptom-copy');
+const symptomStepsEl = document.querySelector('#symptom-steps');
+const symptomWaLink = document.querySelector('#symptom-wa-link');
+
+symptomButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+        const key = btn.dataset.symptom;
+        const info = symptomDiagnostics[key];
+        if (!info) return;
+
+        symptomButtons.forEach((other) => other.classList.remove('active'));
+        btn.classList.add('active');
+
+        if (symptomStatusEl) symptomStatusEl.textContent = info.status;
+        if (symptomTitleEl) symptomTitleEl.textContent = info.title;
+        if (symptomCopyEl) symptomCopyEl.textContent = info.copy;
+        if (symptomStepsEl) {
+            symptomStepsEl.innerHTML = '';
+            info.steps.forEach((step) => {
+                const li = document.createElement('li');
+                li.textContent = step;
+                symptomStepsEl.appendChild(li);
+            });
+        }
+        if (symptomWaLink) {
+            symptomWaLink.href = `https://wa.me/917981392848?text=${encodeURIComponent(info.wa)}`;
+        }
+    });
+});
+
+// Copy Showroom Address
+const copyAddressBtn = document.querySelector('#copy-address');
+copyAddressBtn?.addEventListener('click', () => {
+    copyTextWithFeedback(
+        copyAddressBtn,
+        'Bhavani Batteries, Nadergul Bus Stop, Kurmalguda Road, Hyderabad, Telangana 501510',
+        'Copy address'
+    );
+});
+
+// Active Nav Scroll-Spy
+const navLinks = document.querySelectorAll('.main-nav a');
+const spySections = ['find', 'brands', 'services', 'tools', 'contact']
+    .map((id) => document.getElementById(id))
+    .filter(Boolean);
+
+if (spySections.length > 0) {
+    const spyObserver = new IntersectionObserver(
+        (entries) => {
+            entries.forEach((entry) => {
+                if (!entry.isIntersecting) return;
+                const activeHref = `#${entry.target.id}`;
+                navLinks.forEach((link) => {
+                    link.classList.toggle('active-nav', link.getAttribute('href') === activeHref);
+                });
+            });
+        },
+        { rootMargin: '-35% 0px -55% 0px' }
+    );
+    spySections.forEach((sec) => spyObserver.observe(sec));
+}
 
 // Scroll Reveal Observer
 const observer = new IntersectionObserver(
